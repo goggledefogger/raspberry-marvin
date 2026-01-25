@@ -11,7 +11,8 @@ echo "This may take 10-20 minutes. Please be patient."
 # raspberrypi-ui-mods pulls in the optimized desktop
 # realvnc-vnc-server provides the remote access
 sudo apt-get update
-sudo apt-get install -y raspberrypi-ui-mods realvnc-vnc-server
+# Force overwrite is needed for pi-greeter-labwc conflict in some Bookworm releases
+sudo apt-get install -y -o Dpkg::Options::="--force-overwrite" raspberrypi-ui-mods realvnc-vnc-server
 
 # 2. Enable VNC Service
 echo "Enabling VNC Service..."
