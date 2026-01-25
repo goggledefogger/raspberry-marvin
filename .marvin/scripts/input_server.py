@@ -102,16 +102,16 @@ ONBOARDING_HTML = """
     <title>Configure Marvin</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <style>
-        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: #1a1a1a; color: #fff; padding: 20px; display: flex; flex-direction: column; align-items: center; }
-        h1 { color: #dcb158; margin-bottom: 20px; }
-        form { width: 100%; max-width: 400px; }
-        label { display: block; margin-top: 15px; margin-bottom: 5px; color: #ccc; }
-        input[type="text"], textarea { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #444; background: #333; color: #fff; font-size: 16px; box-sizing: border-box; }
-        textarea { height: 100px; }
-        button { margin-top: 25px; width: 100%; padding: 15px; border-radius: 8px; border: none; background: #dcb158; color: #000; font-weight: bold; font-size: 18px; cursor: pointer; transition: background 0.2s; }
-        button:active { background: #b08d46; }
-        .status { margin-top: 15px; font-size: 14px; height: 20px; text-align: center; color: #dcb158; }
-        input[type="password"] { width: 100%; padding: 10px; margin-bottom: 10px; border-radius: 8px; border: 1px solid #444; background: #333; color: #fff; font-size: 16px; box-sizing: border-box; }
+        body {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: #1a1a1a; color: #fff; padding: 20px; display: flex; flex-direction: column; align-items: center; }}
+        h1 {{ color: #dcb158; margin-bottom: 20px; }}
+        form {{ width: 100%; max-width: 400px; }}
+        label {{ display: block; margin-top: 15px; margin-bottom: 5px; color: #ccc; }}
+        input[type="text"], textarea {{ width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #444; background: #333; color: #fff; font-size: 16px; box-sizing: border-box; }}
+        textarea {{ height: 100px; }}
+        button {{ margin-top: 25px; width: 100%; padding: 15px; border-radius: 8px; border: none; background: #dcb158; color: #000; font-weight: bold; font-size: 18px; cursor: pointer; transition: background 0.2s; }}
+        button:active {{ background: #b08d46; }}
+        .status {{ margin-top: 15px; font-size: 14px; height: 20px; text-align: center; color: #dcb158; }}
+        input[type="password"] {{ width: 100%; padding: 10px; margin-bottom: 10px; border-radius: 8px; border: 1px solid #444; background: #333; color: #fff; font-size: 16px; box-sizing: border-box; }}
     </style>
 </head>
 <body>
