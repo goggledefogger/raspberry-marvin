@@ -1,100 +1,60 @@
 # MARVIN - Your AI Chief of Staff
 
-MARVIN is an AI assistant that remembers your conversations, tracks your goals, and helps you stay organized. Like having a personal chief of staff who never forgets anything.
+MARVIN is an AI assistant that remembers your conversations, tracks your goals, and helps you stay organized. It's like having a personal chief of staff who never forgets anything, running $24/7$ on your Raspberry Pi.
 
 ---
 
-## Getting Started
+## Unified Architecture: `~/marvin`
 
-### 1. Download MARVIN
+Marvin now lives in a single, privacy-hardened workspace. Your code and your data are unified in one directory.
 
-Click the green "Code" button above, then "Download ZIP". Unzip it somewhere on your computer (like your Downloads folder).
-
-Or if you use git:
-```
-git clone https://github.com/SterlingChin/marvin-template.git marvin
-```
-
-### 2. Open in Claude Code
-
-Open Claude Code and navigate to the folder you downloaded:
-```
-cd marvin
-claude
+```bash
+~/marvin/                   <- Unified Workspace
+├── CLAUDE.md               # Identity and preferences
+├── .claude/                # Intelligence settings (Hooks)
+├── state/                  # Goals and priorities (Private - Not in Git)
+├── sessions/               # Daily session logs (Private - Not in Git)
+├── reports/                # Generated summaries (Private - Not in Git)
+└── .marvin/                # System logic & Web interface
 ```
 
-### 3. Ask MARVIN to Help You Set Up
-
-Just say:
-> "Help me set up MARVIN"
-
-MARVIN will walk you through everything step by step:
-- Your name and role
-- Your goals (work and personal)
-- How you want MARVIN to communicate
-- Where to create your personal workspace (default: ~/marvin)
-- Optional: Connect to Google Calendar, Gmail, Jira, etc.
-
-That's it! MARVIN handles the rest.
+> [!IMPORTANT]
+> Your personal data (`state/`, `sessions/`, etc.) is automatically ignored by Git. You can safely pull system updates without ever sharing your private info.
 
 ---
 
-MARVIN lives in the **marvin** folder:
+## Web Interface & Interactive Terminal
 
-```
-~/marvin/                   <- Your everything (code + data)
-├── CLAUDE.md               # Your profile and preferences
-├── state/                  # Your goals and priorities (not in git)
-├── sessions/               # Your daily session logs (not in git)
-├── .marvin/                # Internal scripts
-└── ...
-```
+Marvin provides a versatile web dashboard for remote management:
 
-Your personal data (`state/`, `sessions/`, etc.) is automatically ignored by Git, so you can update MARVIN safely without ever sharing your private info.
+### 1. Simple Mode (Remote Control)
+- Stream live terminal output with ANSI colors.
+- Use on-screen controls (Arrows, Enter, Esc, ^C) to interact with TUI prompts.
+- Message Marvin directly via the text area.
+
+### 2. Interactive Mode (ttyd)
+- **High Performance**: A real interactive terminal embedded in your browser.
+- **Fast**: WebSocket-based interaction with zero polling lag.
+- **Security**: Access is secured with your private token via Basic Auth.
+  - **User**: `marvin`
+  - **Password**: `[Your Token]`
+
+### 3. System Controls
+- **Memory Explorer**: Browse and read your state files directly from the web.
+- **Session Control**: Restart the Marvin session, pull updates, or reboot the device.
 
 ---
 
 ## Daily Usage
 
-Once set up, navigate to your workspace and start MARVIN:
-```
+### Raspberry Pi Access
+Go to: `http://marvin-pi.local:5000`
+
+### Local Usage (Mac/Linux)
+```bash
 cd ~/marvin
 claude
 ```
-
-Or if you set up the shortcut during onboarding, just type:
-```
-marvin
-```
-
-### Start Your Day
-```
-/marvin
-```
-MARVIN gives you a briefing: your priorities, deadlines, and progress.
-
-### Throughout the Day
-Just talk naturally:
-- "Add a task: finish the report by Friday"
-- "What should I focus on today?"
-- "I finished the presentation"
-- "What did we talk about yesterday?"
-
-### Save Your Progress
-```
-/update
-```
-Quick save without ending the session.
-
-### End Your Day
-```
-/end
-```
-MARVIN saves everything for next time.
-
----
-
-## Commands
 
 | Command | What It Does |
 |---------|--------------|
@@ -102,91 +62,27 @@ MARVIN saves everything for next time.
 | `/end` | End session and save everything |
 | `/update` | Quick checkpoint (save progress) |
 | `/report` | Generate a weekly summary |
-| `/commit` | Review and commit git changes |
-| `/code` | Open in your IDE |
-| `/sync` | Get updates from the template |
 | `/help` | Show all commands and integrations |
+
+---
+
+## Intelligence & Memory Protocol
+
+Marvin uses **Claude Code Hooks** to ensure he never forgets:
+- **Pre-turn Reminder**: Every interaction reinforces Marvin's duty to update memory.
+- **Proactive Audit**: A `Stop` hook audits every turn. If Marvin learns something new but fails to update his state files, the system blocks him from stopping and forces a memory update.
 
 ---
 
 ## Getting Updates
 
-When new features are added to MARVIN:
-
-Your personal data is never overwritten. Only new commands and skills are added.
-
----
-
-## Migrating from an Older Version
-
-If you were using MARVIN before the workspace separation update, run the migration script to move to the new architecture without losing any data.
-
-### 1. Get the Latest Code
-
+To pull the latest system improvements to your Pi:
+```bash
+ssh marvin@marvin-pi.local "cd ~/marvin && git pull && sudo systemctl restart marvin-input"
 ```
-git clone https://github.com/SterlingChin/marvin-template.git marvin
-```
-
-Or if you already have it cloned, run `git pull` to get the latest.
-
-### 2. Run the Migration Script
-
-```
-cd marvin
-./.marvin/migrate.sh
-```
-
-### 3. Follow the Prompts
-
-The script will ask:
-- Where your current MARVIN installation is
-- Where you want your new workspace (default: ~/marvin)
-
-It automatically copies all your data:
-- Your profile (CLAUDE.md)
-- Goals and priorities (state/)
-- Session logs (sessions/)
-- Reports and content
-- Any custom skills you created
-
-### 4. Verify and Clean Up
-
-Once you confirm everything works in your new workspace, you can delete your old MARVIN folder.
-
----
-
-## What Can MARVIN Do?
-
-- **Remember everything** - Pick up where you left off, even days later
-- **Track your goals** - Monitor progress on work and personal goals
-- **Manage tasks** - Keep a running to-do list that persists
-- **Give briefings** - Start each day knowing what matters
-- **Push back** - MARVIN is a thought partner, not a yes-man
-- **Connect to your tools** - Google Calendar, Gmail, Jira, and more (optional)
-
----
-
-## Need Help?
-
-Just ask MARVIN! Say things like:
-- "How do I add Google Calendar?"
-- "How do I create a new skill?"
-- "What commands are available?"
-
-Or type `/help` for a quick reference.
 
 ---
 
 ## About
-
-MARVIN is named after the Paranoid Android from The Hitchhiker's Guide to the Galaxy.
-
 Created by [Sterling Chin](https://sterlingchin.com). Because everyone deserves a chief of staff.
-
----
-
-## Future Roadmap
-
-- **Voice Interface**: Give Marvin a voice with local Text-to-Speech (TTS) so he can speak his responses. (Planned)
-- **Audio Transcription**: Use a separate tool for live transcription to talk to Marvin naturally. (Planned)
 
