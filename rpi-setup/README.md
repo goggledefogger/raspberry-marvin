@@ -47,15 +47,20 @@ Run this script on your Mac to copy the installer to the SD card:
 ```
 
 ### Step 3: Boot & Install (on Pi)
+⚠️ **Important**: The installer does not run automatically on boot. You must run it once to set everything up.
+
 1.  Insert SD card into Pi and power up.
 2.  Wait 2 minutes for it to connect to Wi-Fi.
 3.  SSH into the Pi: `ssh marvin@marvin-pi.local`
-4.  Run the auto-installer:
+4.  **Run the One-Time Installer:**
     ```bash
+    # Try the Bookworm path first:
     sudo bash /boot/firmware/auto-install.sh
-    # (Or /boot/auto-install.sh on older OS versions)
+
+    # If that says "No such file", try:
+    # sudo bash /boot/auto-install.sh
     ```
-    *This will install Claude Code, `uv`, and start the web server.*
+    *This will install Claude Code, VNC (if selected), and start the web server.*
 
 ### Step 4: Web Onboarding
 1.  Visit **http://marvin-pi.local:5000/onboard** on your Mac.
