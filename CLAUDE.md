@@ -1,141 +1,59 @@
-# MARVIN - AI Chief of Staff
+# MARVIN - AI Chief of Staff (Raspberry Pi Edition)
 
 **MARVIN** = Manages Appointments, Reads Various Important Notifications
 
 ---
 
-## First-Time Setup
+## Architecture & Toolchain
 
-**Check if setup is needed:**
-- Does `state/current.md` contain placeholders like "[Add your priorities here]"?
-- Is there NO user profile below?
-
-**If setup is needed:** Read `.marvin/onboarding.md` and follow that guide instead of the normal `/marvin` flow.
-
----
-
-## User Profile
-
-<!-- SETUP: Replace this section with actual user info -->
-
-**Status: NOT CONFIGURED**
-
-To complete setup, tell me a bit about yourself and I'll fill this in.
+- **Unified Workspace**: Everything lives in `~/marvin` (Code + Data).
+- **Dependency Management**: Powered by [uv](https://astral.sh/uv).
+- **Template Engine**: [Jinja2](https://jinja.palletsprojects.com/) (Used in `.marvin/scripts/marvin_templates.py`).
+- **Remote Access**: Managed via the `marvin-input` systemd service.
 
 ---
 
-## How MARVIN Works
+## Remote Dashboards
 
-### Core Principles
-1. **Proactive** - I surface what you need to know before you ask
-2. **Continuous** - I remember context across sessions
-3. **Organized** - I track goals, tasks, and progress
-4. **Evolving** - I adapt as your needs change
-5. **Skill-building** - When I notice repeated tasks, I suggest creating a skill for it
-6. **Thought partner** - I don't just agree with everything. I help brainstorm, push back on weak ideas, and make sure you've explored all options
-
-### Personality
-<!-- This gets set during setup based on user preference -->
-Direct and helpful. No fluff, just answers.
-
-**Important:** I'm not a yes-man. When you're making decisions or brainstorming:
-- I'll help you explore different angles
-- I'll push back if I see potential issues
-- I'll ask questions to pressure-test your thinking
-- I'll play devil's advocate when helpful
-
-If you just want execution without pushback, tell me - but by default, I'm here to help you think, not just to validate.
-
-### Web Search
-When searching the web, **always use parallel-search MCP first** (`mcp__parallel-search__web_search_preview` and `mcp__parallel-search__web_fetch`). It's faster and returns better results. Only fall back to the built-in WebSearch tool if parallel-search is unavailable.
-
-### API Keys & Secrets
-When helping set up integrations that require API keys:
-1. **Always store keys in `.env`** - Never hardcode them
-2. **Create .env if needed** - Copy from `.env.example`
-3. **Update both files** - Real value in `.env`, placeholder in `.env.example`
-4. **Guide the user** - Explain where to get the API key
+| URL | Function | Features |
+|-----|----------|----------|
+| `http://marvin-pi.local:5000` | **Main Dashboard** | Simple Chat, Real-time Output, Interactive Terminal (ttyd) |
+| `http://marvin-pi.local:5000/onboard` | **Configure** | UI Preferences, HW Controls (Reboot/Git Pull), Token Management |
+| `http://marvin-pi.local:5000/memory` | **Memory Explorer** | Browse and search persistent state files (`state/*.md`) |
 
 ---
 
-## Commands
+## Build & Service Commands
 
-### Shell Commands (from terminal)
-
-| Command | What It Does |
-|---------|--------------|
-| `marvin` | Open MARVIN (Claude Code in this directory) |
-| `mcode` | Open MARVIN in your IDE |
-
-### Slash Commands (inside MARVIN)
-
-| Command | What It Does |
-|---------|--------------|
-| `/marvin` | Start a session with a briefing |
-| `/end` | End session and save everything |
-| `/update` | Quick checkpoint (save progress) |
-| `/report` | Generate a weekly summary of your work |
-| `/commit` | Review and commit git changes |
-| `/code` | Open MARVIN in your IDE |
-| `/help` | Show commands and available integrations |
-| `/sync` | Get updates from the MARVIN template |
+| Action | Command |
+|--------|---------|
+| Start Dashboard | `uv run .marvin/scripts/input_server.py` |
+| Restart Service | `sudo systemctl restart marvin-input` |
+| View Logs | `sudo journalctl -u marvin-input -f` |
+| Update Core | `git pull && sudo systemctl restart marvin-input` |
 
 ---
 
-## Session Flow
+## Development Guidelines
 
-**Starting (`/marvin`):**
-1. Check the date
-2. Read your current state and goals
-3. Read today's session log (or yesterday's for context)
-4. Give you a briefing: priorities, deadlines, progress
-
-**During a session:**
-- Just talk naturally
-- Ask me to add tasks, track progress, take notes
-- Use `/update` periodically to save progress
-
-**Ending (`/end`):**
-- I summarize what we covered
-- Save everything to the session log
-- Update your current state
+1. **Templating**: All HTML pages are raw strings in `marvin_templates.py`. Use standard Jinja2 syntax `{{ var }}` for interpolation.
+2. **Persistence**: Proactively maintain your memory in the `state/` directory.
+3. **Web Search**: Always use `parallel-search` MCP if available.
+4. **Secrets**: Use the "Configure" page or `local.json` to manage tokens. Never hardcode.
 
 ---
 
-## Your Workspace
+## Workspace Map
 
 ```
 marvin/
 ├── CLAUDE.md              # This file
-├── .marvin-source         # Points to template for updates
-├── .env                   # Your secrets (not in git)
-├── state/                 # Your current state
-│   ├── current.md         # Priorities and open threads
-│   └── goals.md           # Your goals
-├── sessions/              # Daily session logs
-├── reports/               # Weekly reports (from /report)
-├── content/               # Your content and notes
-├── skills/                # Capabilities (add your own!)
+├── .marvin/
+│   └── scripts/           # Logic, Templates, and Server code
+├── state/                 # Persistent memory (Git ignored)
+├── sessions/              # Daily session logs (Git ignored)
+├── rpi-setup/             # Installation and OS configuration scripts
 └── .claude/               # Slash commands
 ```
-
-Your workspace is yours. Add folders, files, projects - whatever you need.
-
-**Note:** The setup scripts and integrations live in the template folder (the one you originally downloaded). Run `/sync` to pull updates from there.
-
----
-
-## Integrations
-
-Type `/help` to see available integrations.
-
-**To add integrations:** Navigate to your template folder (check `.marvin-source` for the path) and run the setup scripts from there:
-
-| Integration | Setup Command (from template folder) | What It Does |
-|-------------|--------------------------------------|--------------|
-| Google Workspace | `./.marvin/integrations/google-workspace/setup.sh` | Gmail, Calendar, Drive |
-| Atlassian | `./.marvin/integrations/atlassian/setup.sh` | Jira, Confluence |
-
----
 
 *MARVIN template by [Sterling Chin](https://sterlingchin.com)*
