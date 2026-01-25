@@ -91,7 +91,7 @@ HTML_TEMPLATE = """
         }
 
         @media (min-width: 601px) {
-            #terminal-controls { display: none !important; }
+            #terminal-controls, #keys-toggle-btn { display: none !important; }
         }
     </style>
 </head>
@@ -121,6 +121,8 @@ HTML_TEMPLATE = """
             <button class="ctrl" onclick="sendKey('C-c')">^C</button>
             <button class="ctrl" onclick="sendKey('Enter')" style="background: #28a745; color: #fff; flex: 2;">Enter</button>
         </div>
+
+        <button id="keys-toggle-btn" class="ctrl" onclick="toggleKeys()" style="display:none; width: 100%; margin-bottom: 10px; background: #333; color: #aaa; font-size: 12px; height: 32px;">Show Keyboard Controls ⌨️</button>
 
         <div id="terminal-controls" style="display:none; flex-direction: column; gap: 5px; width: 100%; margin-bottom: 10px;">
             <div class="controls" style="margin: 0;">
@@ -211,11 +213,11 @@ HTML_TEMPLATE = """
             const toggle = document.getElementById('toggle-btn');
             const frame = document.getElementById('ttyd-frame');
 
-            if (simple.style.display === 'none') {
                 simple.style.display = 'flex';
                 terminal.style.display = 'none';
                 simpleCtrls.style.display = 'flex';
                 document.getElementById('terminal-controls').style.display = 'none';
+                document.getElementById('keys-toggle-btn').style.display = 'none';
                 inputForm.style.display = 'flex';
                 footerLinks.classList.remove('minimal');
                 footerStatus.style.display = 'block';
@@ -226,13 +228,31 @@ HTML_TEMPLATE = """
                 simple.style.display = 'none';
                 terminal.style.display = 'flex';
                 simpleCtrls.style.display = 'none';
-                document.getElementById('terminal-controls').style.display = 'flex';
+                // Keys hidden by default, toggle shown
+                document.getElementById('terminal-controls').style.display = 'none';
+                document.getElementById('keys-toggle-btn').style.display = 'block';
                 inputForm.style.display = 'none';
                 footerLinks.classList.add('minimal');
                 footerStatus.style.display = 'none';
                 toggle.textContent = "Switch to Simple View";
                 localStorage.setItem('marvin_view', 'terminal');
                 frame.src = ttydUrl;
+            }
+        }
+
+        function toggleKeys() {
+            const keys = document.getElementById('terminal-controls');
+            const btn = document.getElementById('keys-toggle-btn');
+            if (keys.style.display === 'none') {
+                keys.style.display = 'flex';
+                btn.textContent = "Hide Keyboard Controls ⌨️";
+                btn.style.color = "#fff";
+                btn.style.background = "#444";
+            } else {
+                keys.style.display = 'none';
+                btn.textContent = "Show Keyboard Controls ⌨️";
+                btn.style.color = "#aaa";
+                btn.style.background = "#333";
             }
         }
 
