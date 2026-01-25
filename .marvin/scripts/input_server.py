@@ -11,7 +11,7 @@ TMUX_SESSION = "marvin-session"
 def load_token():
     # 1. Try Config File (Persistent)
     try:
-        with open(os.path.expanduser("~/.marvin/state/user.json")) as f:
+        with open(os.path.expanduser("~/marvin/state/user.json")) as f:
             cfg = json.load(f)
             if "token" in cfg and cfg["token"]:
                 return cfg["token"]
@@ -575,11 +575,8 @@ class InputHandler(http.server.BaseHTTPRequestHandler):
                     return
 
                 # Save config logic
-                # Path relative to script: ../../state
-                # But safer to assume we are running from inside .marvin/
-                # Let's find relative path
-                script_dir = os.path.dirname(os.path.abspath(__file__))
-                state_dir = os.path.abspath(os.path.join(script_dir, "../../state"))
+                # Always use persistent workspace
+                state_dir = os.path.expanduser("~/marvin/state")
 
                 if not os.path.exists(state_dir):
                      os.makedirs(state_dir, exist_ok=True)
@@ -727,7 +724,7 @@ def ensure_tmux_session():
         perm_flag = ""
 
         try:
-            with open(os.path.expanduser("~/.marvin/state/user.json")) as f:
+            with open(os.path.expanduser("~/marvin/state/user.json")) as f:
                 cfg = json.load(f)
                 user_name = cfg.get("name", "Maker")
 
