@@ -1,8 +1,14 @@
 #!/usr/bin/env python3
+# /// script
+# dependencies = [
+#   "jinja2",
+# ]
+# ///
 import http.server
 import json
 import urllib.parse
 import os
+import jinja2
 
 from marvin_logic import (
     load_token, ensure_tmux_session, ensure_ttyd,
@@ -13,6 +19,9 @@ from marvin_logic import (
 from marvin_templates import HTML_TEMPLATE, ONBOARDING_HTML, MEMORY_HTML
 
 AUTH_TOKEN = load_token()
+
+# Setup Jinja2 Environment
+template_env = jinja2.Environment(loader=jinja2.BaseLoader())
 
 class InputHandler(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
@@ -48,14 +57,12 @@ class InputHandler(http.server.BaseHTTPRequestHandler):
 
         # UI: Memory Page
         if self.path == '/memory':
-            # We don't need to substitute anything in MEMORY_HTML yet,
-            # but using substitute({}) for consistency if we add variables later.
-            self.send_html(MEMORY_HTML.safe_substitute())
+            self.render_template(MEMORY_HTML)
             return
 
         # UI: Onboarding Page
         if self.path == '/onboard':
-            self.send_html(ONBOARDING_HTML.substitute(token_value=AUTH_TOKEN))
+            self.render_template(ONBOARDING_HTML, {"token_value": AUTH_TOKEN})
             return
 
         # API: Read Terminal
@@ -72,18 +79,22 @@ class InputHandler(http.server.BaseHTTPRequestHandler):
             query = urllib.parse.urlparse(self.path).query
             params = urllib.parse.parse_qs(query)
             token_val = params.get('token', [""])[0]
-            self.send_html(HTML_TEMPLATE.substitute(
-                token_value=token_val,
-                ttyd_port=TTYD_PORT
-            ))
+            self.render_template(HTML_TEMPLATE, {
+                "token_value": token_val,
+                "ttyd_port": TTYD_PORT
+            })
             return
 
         self.send_response(404)
         self.end_headers()
 
     def do_POST(self):
-        content_length = int(self.headers['Content-Length'])
-        data = json.loads(self.rfile.read(content_length))
+        try:
+            content_length = int(self.headers['Content-Length'])
+            data = json.loads(self.rfile.read(content_length))
+        except:
+            self.send_error_response(400, "Invalid JSON")
+            return
 
         # Guard: Auth
         client_token = data.get('token', '')
@@ -117,7 +128,7 @@ class InputHandler(http.server.BaseHTTPRequestHandler):
             return
 
         # Action: Inject Input
-        if self.path == '/inject' or self.path == '/inject':
+        if self.path == '/inject':
             inject_input(text=data.get('text'), key=data.get('key'))
             self.send_json({"status": "ok"})
             return
@@ -132,6 +143,16 @@ class InputHandler(http.server.BaseHTTPRequestHandler):
             return False
         return True
 
+    def render_template(self, template_str, context=None):
+        if context is None: context = {}
+        try:
+            template = template_env.from_string(template_str)
+            html = template.render(**context)
+            self.send_html(html)
+        except Exception as e:
+            print(f"Template Error: {e}")
+            self.send_error_response(500, f"Template Error: {e}")
+
     def send_json(self, data):
         self.send_response(200)
         self.send_header('Content-type', 'application/json')
@@ -140,7 +161,7 @@ class InputHandler(http.server.BaseHTTPRequestHandler):
 
     def send_html(self, html):
         self.send_response(200)
-        self.send_header('Content-type', 'text/html')
+        self.send_header('Content-Type', 'text/html; charset=utf-8')
         self.end_headers()
         self.wfile.write(html.encode('utf-8'))
 

@@ -1,6 +1,4 @@
-from string import Template
-
-HTML_TEMPLATE = Template("""
+HTML_TEMPLATE = """
 <!DOCTYPE html>
 <html>
 <head>
@@ -94,7 +92,7 @@ HTML_TEMPLATE = Template("""
         </div>
 
         <form id="inputForm" onsubmit="sendCheck(event)">
-            <input type="hidden" id="token" value="${token_value}">
+            <input type="hidden" id="token" value="{{ token_value }}">
             <textarea id="cmd" placeholder="Message Marvin..." autofocus rows="1"></textarea>
             <button type="submit" style="height: 44px;">Send</button>
         </form>
@@ -118,7 +116,7 @@ HTML_TEMPLATE = Template("""
     </div>
 
     <script>
-        const ttydUrl = "http://" + window.location.hostname + ":" + "${ttyd_port}";
+        const ttydUrl = "http://" + window.location.hostname + ":" + "{{ ttyd_port }}";
 
         // Token Logic
         const urlParams = new URLSearchParams(window.location.search);
@@ -130,8 +128,7 @@ HTML_TEMPLATE = Template("""
 
         const getToken = () => {
              const inVal = document.getElementById('token').value;
-             // Check if it's the raw template placeholder (though safety substitute should handle it)
-             if (inVal && inVal !== "$"+"token_value") return inVal;
+             if (inVal && !inVal.includes('{{')) return inVal;
              return localStorage.getItem('marvin_token') || "";
         };
 
@@ -232,9 +229,9 @@ HTML_TEMPLATE = Template("""
     </script>
 </body>
 </html>
-""")
+"""
 
-ONBOARDING_HTML = Template("""
+ONBOARDING_HTML = """
 <!DOCTYPE html>
 <html>
 <head>
@@ -300,7 +297,7 @@ ONBOARDING_HTML = Template("""
     <form onsubmit="saveConfig(event)">
         <label>Access Token</label>
         <div class="token-group">
-            <input type="password" id="token" placeholder="Your Token" value="${token_value}">
+            <input type="password" id="token" placeholder="Your Token" value="{{ token_value }}">
             <button type="button" onclick="toggleToken()">Show</button>
             <button type="button" onclick="copyToken()">Copy</button>
         </div>
@@ -412,9 +409,9 @@ ONBOARDING_HTML = Template("""
     </script>
 </body>
 </html>
-""")
+"""
 
-MEMORY_HTML = Template("""
+MEMORY_HTML = """
 <!DOCTYPE html>
 <html>
 <head>
@@ -487,6 +484,15 @@ MEMORY_HTML = Template("""
     </div>
 
     <script>
+        // Token Logic
+        const urlParams = new URLSearchParams(window.location.search);
+        const urlToken = urlParams.get('token');
+        if (urlToken) {
+            localStorage.setItem('marvin_token', urlToken);
+            // Clean URL
+            window.history.replaceState({}, document.title, window.location.pathname);
+        }
+
         const token = localStorage.getItem('marvin_token') || "";
         const fileList = document.getElementById('fileList');
         const markdown = document.getElementById('markdown');
@@ -528,4 +534,4 @@ MEMORY_HTML = Template("""
     </script>
 </body>
 </html>
-""")
+"""

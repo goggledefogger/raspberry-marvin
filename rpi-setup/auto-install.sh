@@ -15,13 +15,21 @@ sudo apt-get update
 sudo apt-get install -y git tmux python3 curl nodejs npm
 
 # Install uv
-if [ -f "$HOME/.local/bin/uv" ]; then
+if command -v uv &> /dev/null; then
     echo "uv already installed."
 else
     echo "Installing uv..."
     curl -LsSf https://astral.sh/uv/install.sh | sh
 fi
-source "$HOME/.local/bin/env" || true
+
+# Ensure uv is in PATH for this session
+export PATH="$HOME/.local/bin:$PATH"
+
+# Create symlink for global access (non-interactive shells)
+if [ ! -L "/usr/local/bin/uv" ] && [ -f "$HOME/.local/bin/uv" ]; then
+    echo "Creating uv symlink..."
+    sudo ln -s "$HOME/.local/bin/uv" /usr/local/bin/uv || true
+fi
 
 # 2. Install Claude Code
 echo "Installing Claude Code..."
