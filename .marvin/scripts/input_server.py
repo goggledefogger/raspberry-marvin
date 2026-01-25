@@ -453,6 +453,16 @@ def ensure_tmux_session():
 if __name__ == '__main__':
     print(f"Starting input server on port {PORT}...")
 
+    # Auto-Update (Self-Healing)
+    # Try to pull latest code from git before doing anything
+    try:
+        print("Checking for updates...")
+        script_dir = os.path.dirname(os.path.abspath(__file__))
+        repo_dir = os.path.abspath(os.path.join(script_dir, "../../"))
+        subprocess.call(['git', '-C', repo_dir, 'pull'], timeout=10)
+    except Exception as e:
+        print(f"Auto-update failed: {e}")
+
     # Ensure workspace exists (Self-Healing)
     workspace_dir = os.path.expanduser("~/marvin")
     if not os.path.exists(workspace_dir):
