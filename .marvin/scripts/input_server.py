@@ -4,6 +4,7 @@ import json
 import subprocess
 import os
 import urllib.parse
+import shlex
 
 PORT = 5000
 TMUX_SESSION = "marvin-session"
@@ -771,15 +772,19 @@ def ensure_tmux_session():
             f"The user is {user_name}. "
             "Always act as Marvin, thinking step-by-step to be helpful."
         )
-        # Escape for shell (basic)
-        system_prompt_flag = f'--append-system-prompt "{system_prompt}"'
 
-        # Escape quotes for shell safety if needed, though simple strings are usually fine
-        # We use a slight delay to ensure session is ready
-        # cd ~/marvin && claude {flags} --append-system-prompt "..." "PROMPT"
-        init_cmd = f'cd ~/marvin && claude {model_flag} {perm_flag} {system_prompt_flag} "{prompt}"'
+        # Use shlex.quote for safe shell command construction
+        quoted_prompt = shlex.quote(prompt)
+        quoted_sys_prompt = shlex.quote(system_prompt)
 
-        subprocess.check_call(['tmux', 'send-keys', '-t', TMUX_SESSION, init_cmd, 'Enter'])
+        # Build the command with flags
+        claude_cmd = f"claude {model_flag} {perm_flag} --append-system-prompt {quoted_sys_prompt} {quoted_prompt}"
+        init_cmd = f"cd ~/marvin && {claude_cmd}"
+
+        # -l: literal string (prevents parsing text as tmux keys)
+        # --: stop option parsing (prevents leading hyphens from being flags)
+        subprocess.check_call(['tmux', 'send-keys', '-t', TMUX_SESSION, '-l', '--', init_cmd])
+        subprocess.check_call(['tmux', 'send-keys', '-t', TMUX_SESSION, 'Enter'])
         print("Started Marvin in tmux session.")
 
 if __name__ == '__main__':
