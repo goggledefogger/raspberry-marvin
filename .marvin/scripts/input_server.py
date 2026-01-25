@@ -448,8 +448,10 @@ class InputHandler(http.server.BaseHTTPRequestHandler):
 
              # List files in state dir
              try:
-                 script_dir = os.path.dirname(os.path.abspath(__file__))
-                 state_dir = os.path.abspath(os.path.join(script_dir, "../../state"))
+                 state_dir = os.path.expanduser("~/marvin/state")
+                 if not os.path.exists(state_dir):
+                     os.makedirs(state_dir, exist_ok=True)
+
                  files = [f for f in os.listdir(state_dir) if f.endswith('.md')]
                  files.sort()
 
@@ -485,8 +487,7 @@ class InputHandler(http.server.BaseHTTPRequestHandler):
              filename = os.path.basename(filename)
 
              try:
-                 script_dir = os.path.dirname(os.path.abspath(__file__))
-                 state_dir = os.path.abspath(os.path.join(script_dir, "../../state"))
+                 state_dir = os.path.expanduser("~/marvin/state")
                  filepath = os.path.join(state_dir, filename)
 
                  if os.path.exists(filepath):
