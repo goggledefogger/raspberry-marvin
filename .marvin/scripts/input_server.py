@@ -53,7 +53,7 @@ class InputHandler(http.server.BaseHTTPRequestHandler):
 
         # UI: Onboarding Page
         if self.path == '/onboard':
-            self.send_html(ONBOARDING_HTML.format(token_value=""))
+            self.send_html(ONBOARDING_HTML.format(token_value=AUTH_TOKEN))
             return
 
         # API: Read Terminal

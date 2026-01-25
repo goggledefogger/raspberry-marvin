@@ -228,7 +228,11 @@ ONBOARDING_HTML = """
     <h1>Configure Marvin</h1>
     <form onsubmit="saveConfig(event)">
         <label>Access Token</label>
-        <input type="password" id="token" placeholder="Token" value="{token_value}">
+        <div style="display: flex; gap: 5px; margin-bottom: 10px;">
+            <input type="password" id="token" placeholder="Token" value="{token_value}" style="flex: 1; margin: 0;">
+            <button type="button" onclick="toggleToken()" style="width: auto; margin: 0; padding: 5px 10px; font-size: 14px; background: #444; color: #fff;">Show</button>
+            <button type="button" onclick="copyToken()" style="width: auto; margin: 0; padding: 5px 10px; font-size: 14px; background: #444; color: #fff;">Copy</button>
+        </div>
 
         <label>Your Name</label>
         <input type="text" id="name" placeholder="E.g. Danny">
@@ -276,6 +280,23 @@ ONBOARDING_HTML = """
     <script>
         const storedToken = localStorage.getItem('marvin_token');
         if (storedToken) document.getElementById('token').value = storedToken;
+
+        function toggleToken() {
+            const t = document.getElementById('token');
+            t.type = t.type === 'password' ? 'text' : 'password';
+        }
+
+        async function copyToken() {
+            const t = document.getElementById('token');
+            try {
+                await navigator.clipboard.writeText(t.value);
+                alert("Token copied to clipboard!");
+            } catch (err) {
+                t.select();
+                document.execCommand('copy');
+                alert("Token selected! Use Ctrl+C to copy.");
+            }
+        }
 
         async function saveConfig(e) {{
             e.preventDefault();
