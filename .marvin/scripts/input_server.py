@@ -1,0 +1,167 @@
+#!/usr/bin/env python3
+import http.server
+import json
+import subprocess
+import os
+import urllib.parse
+
+PORT = 5000
+TMUX_SESSION = "marvin-session"
+AUTH_TOKEN = os.environ.get("MARVIN_REMOTE_TOKEN", "default-insecure-token")
+
+HTML_TEMPLATE = """
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Marvin Remote</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: #1a1a1a; color: #fff; padding: 20px; display: flex; flex-direction: column; align-items: center; }
+        h1 { color: #dcb158; margin-bottom: 20px; }
+        form { width: 100%; max-width: 400px; }
+        textarea { width: 100%; height: 100px; padding: 10px; margin-bottom: 10px; border-radius: 8px; border: 1px solid #444; background: #333; color: #fff; font-size: 16px; box-sizing: border-box; }
+        button { width: 100%; padding: 15px; border-radius: 8px; border: none; background: #dcb158; color: #000; font-weight: bold; font-size: 18px; cursor: pointer; transition: background 0.2s; }
+        button:active { background: #b08d46; }
+        .status { margin-top: 15px; font-size: 14px; opacity: 0.8; height: 20px; text-align: center; }
+        input[type="password"] { width: 100%; padding: 10px; margin-bottom: 10px; border-radius: 8px; border: 1px solid #444; background: #333; color: #fff; font-size: 16px; box-sizing: border-box; }
+    </style>
+</head>
+<body>
+    <h1>Marvin Remote</h1>
+    <form id="inputForm" onsubmit="sendCheck(event)">
+        <input type="password" id="token" placeholder="Access Token" value="{token_value}">
+        <textarea id="cmd" placeholder="Type instructions for Marvin..." autofocus></textarea>
+        <button type="submit">Send</button>
+    </form>
+    <div class="status" id="status"></div>
+
+    <script>
+        // Pre-fill token from URL param if present
+        const urlParams = new URLSearchParams(window.location.search);
+        const urlToken = urlParams.get('token');
+        if (urlToken) {{
+            document.getElementById('token').value = urlToken;
+            // Clear from URL to look cleaner
+            window.history.replaceState({}, document.title, "/");
+        }} else {{
+            // Try local storage
+            const storedToken = localStorage.getItem('marvin_token');
+            if (storedToken) document.getElementById('token').value = storedToken;
+        }}
+
+        async function sendCheck(e) {{
+            e.preventDefault();
+            const cmd = document.getElementById('cmd');
+            const token = document.getElementById('token');
+            const status = document.getElementById('status');
+
+            if (!cmd.value.trim()) return;
+
+            // Save token
+            localStorage.setItem('marvin_token', token.value);
+
+            status.textContent = "Sending...";
+
+            try {{
+                const res = await fetch('/inject', {{
+                    method: 'POST',
+                    headers: {{ 'Content-Type': 'application/json' }},
+                    body: JSON.stringify({{ text: cmd.value, token: token.value }})
+                }});
+
+                if (res.ok) {{
+                    status.textContent = "Sent!";
+                    cmd.value = "";
+                    setTimeout(() => status.textContent = "", 2000);
+                }} else {{
+                    const err = await res.json();
+                    status.textContent = "Error: " + (err.error || "Unknown");
+                }}
+            }} catch (err) {{
+                status.textContent = "Connection failed";
+            }}
+        }}
+
+        // Allow Enter to submit (Shift+Enter for new line)
+        document.getElementById('cmd').addEventListener('keydown', function(e) {{
+            if (e.key === 'Enter' && !e.shiftKey) {{
+                e.preventDefault();
+                sendCheck(e);
+            }}
+        }});
+    </script>
+</body>
+</html>
+"""
+
+class InputHandler(http.server.BaseHTTPRequestHandler):
+    def do_GET(self):
+        if self.path.startswith("/") and not self.path.startswith("/api"):
+            # Serve the UI
+            self.send_response(200)
+            self.send_header('Content-type', 'text/html')
+            self.end_headers()
+
+            # Helper: if token is query param, inject it (handled in JS mainly, but simple template here just in case)
+            token_val = ""
+            query = urllib.parse.urlparse(self.path).query
+            params = urllib.parse.parse_qs(query)
+            if 'token' in params:
+                token_val = params['token'][0]
+
+            self.wfile.write(HTML_TEMPLATE.format(token_value=token_val).encode('utf-8'))
+        else:
+            self.send_response(404)
+            self.end_headers()
+
+    def do_POST(self):
+        if self.path == '/inject':
+            content_length = int(self.headers['Content-Length'])
+            post_data = self.rfile.read(content_length)
+            try:
+                data = json.loads(post_data)
+
+                # Check Auth
+                client_token = data.get('token', '')
+                if client_token != AUTH_TOKEN:
+                    self.send_response(403)
+                    self.end_headers()
+                    self.wfile.write(json.dumps({"error": "Invalid Token"}).encode('utf-8'))
+                    return
+
+                text = data.get('text', '')
+                if text:
+                    # Inject into tmux
+                    # -t target-pane
+                    # send-keys: text + Enter
+                    subprocess.run(['tmux', 'send-keys', '-t', TMUX_SESSION, text, 'Enter'], check=True)
+
+                    self.send_response(200)
+                    self.send_header('Content-type', 'application/json')
+                    self.end_headers()
+                    self.wfile.write(json.dumps({"status": "ok", "c": text}).encode('utf-8'))
+                else:
+                    self.send_response(400)
+                    self.end_headers()
+                    self.wfile.write(b'{"error": "No text provided"}')
+            except Exception as e:
+                self.send_response(500)
+                self.end_headers()
+                self.wfile.write(json.dumps({"error": str(e)}).encode('utf-8'))
+        else:
+            self.send_response(404)
+            self.end_headers()
+
+if __name__ == '__main__':
+    print(f"Starting input server on port {PORT}...")
+    if AUTH_TOKEN == "default-insecure-token":
+        print("WARNING: Using insecure default token. Set MARVIN_REMOTE_TOKEN env var.")
+    else:
+        print(f"Secured with token: {AUTH_TOKEN[:4]}...{AUTH_TOKEN[-4:]}")
+
+    server = http.server.HTTPServer(('0.0.0.0', PORT), InputHandler)
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    print("Server stopped.")

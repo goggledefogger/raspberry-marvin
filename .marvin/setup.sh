@@ -62,6 +62,27 @@ if [[ "$OSTYPE" == "darwin"* ]]; then
     else
         print_color "$GREEN" "Homebrew: installed"
     fi
+elif [[ "$OSTYPE" == "linux-gnu"* ]]; then
+    # Check for apt-get (Debian/Ubuntu/RPi)
+    if command_exists apt-get; then
+        print_color "$GREEN" "Linux detected (likely Debian/Ubuntu/RPi)."
+        # Check/Install tmux
+        if ! command_exists tmux; then
+            print_color "$YELLOW" "tmux not found. Installing..."
+            sudo apt-get update && sudo apt-get install -y tmux
+            print_color "$GREEN" "tmux installed!"
+        else
+            print_color "$GREEN" "tmux: installed"
+        fi
+        # Check/Install Python3
+        if ! command_exists python3; then
+             print_color "$YELLOW" "python3 not found. Installing..."
+             sudo apt-get update && sudo apt-get install -y python3
+             print_color "$GREEN" "python3 installed!"
+        else
+            print_color "$GREEN" "python3: installed"
+        fi
+    fi
 fi
 
 # Check for Claude Code
@@ -103,7 +124,13 @@ echo "Where would you like your MARVIN workspace?"
 echo "This is where your data, goals, and session logs will live."
 echo ""
 echo "Default: $DEFAULT_WORKSPACE"
-read -p "Press Enter for default, or type a path: " WORKSPACE_INPUT
+echo "Default: $DEFAULT_WORKSPACE"
+if [[ -n "$MARVIN_HEADLESS" ]]; then
+    WORKSPACE_INPUT=""
+    print_color "$YELLOW" "Headless mode: Using default workspace."
+else
+    read -p "Press Enter for default, or type a path: " WORKSPACE_INPUT
+fi
 
 if [[ -z "$WORKSPACE_INPUT" ]]; then
     WORKSPACE_DIR="$DEFAULT_WORKSPACE"
@@ -115,7 +142,13 @@ fi
 # Check if workspace already exists
 if [[ -d "$WORKSPACE_DIR" ]]; then
     print_color "$YELLOW" "Warning: $WORKSPACE_DIR already exists."
-    read -p "Continue and merge with existing? [y/N]: " CONTINUE_MERGE
+    print_color "$YELLOW" "Warning: $WORKSPACE_DIR already exists."
+    if [[ -n "$MARVIN_HEADLESS" ]]; then
+        CONTINUE_MERGE="y"
+        print_color "$YELLOW" "Headless mode: Continuing merge."
+    else
+        read -p "Continue and merge with existing? [y/N]: " CONTINUE_MERGE
+    fi
     if [[ ! "$CONTINUE_MERGE" =~ ^[Yy]$ ]]; then
         print_color "$RED" "Setup cancelled."
         exit 1
@@ -132,7 +165,14 @@ print_header "Phase 3: About You"
 
 # Name
 echo "What's your name?"
-read -p "> " USER_NAME
+# Name
+echo "What's your name?"
+if [[ -n "$MARVIN_USER_NAME" ]]; then
+    USER_NAME="$MARVIN_USER_NAME"
+    echo "$USER_NAME"
+else
+    read -p "> " USER_NAME
+fi
 if [[ -z "$USER_NAME" ]]; then
     print_color "$RED" "Name is required."
     exit 1
@@ -141,7 +181,15 @@ fi
 # Role
 echo ""
 echo "What's your role/job title? (e.g., Software Engineer, Product Manager, Designer)"
-read -p "> " USER_ROLE
+# Role
+echo ""
+echo "What's your role/job title? (e.g., Software Engineer, Product Manager, Designer)"
+if [[ -n "$MARVIN_USER_ROLE" ]]; then
+    USER_ROLE="$MARVIN_USER_ROLE"
+    echo "$USER_ROLE"
+else
+    read -p "> " USER_ROLE
+fi
 if [[ -z "$USER_ROLE" ]]; then
     USER_ROLE="Professional"
 fi
@@ -149,17 +197,31 @@ fi
 # Employer (optional)
 echo ""
 echo "Who do you work for? (optional, press Enter to skip)"
-read -p "> " USER_EMPLOYER
+# Employer (optional)
+echo ""
+echo "Who do you work for? (optional, press Enter to skip)"
+if [[ -n "$MARVIN_USER_EMPLOYER" ]]; then
+    USER_EMPLOYER="$MARVIN_USER_EMPLOYER"
+    echo "$USER_EMPLOYER"
+else
+    read -p "> " USER_EMPLOYER
+fi
 
 # Goals
 echo ""
 echo "What are your main goals this year? (Write as much as you want, press Enter twice when done)"
 echo "Examples: Ship 2 side projects, get promoted, run a marathon, write more"
+echo "Examples: Ship 2 side projects, get promoted, run a marathon, write more"
 GOALS=""
-while IFS= read -r line; do
-    [[ -z "$line" ]] && break
-    GOALS="${GOALS}${line}\n"
-done
+if [[ -n "$MARVIN_GOALS" ]]; then
+    GOALS="$MARVIN_GOALS"
+    echo "$GOALS"
+else
+    while IFS= read -r line; do
+        [[ -z "$line" ]] && break
+        GOALS="${GOALS}${line}\n"
+    done
+fi
 
 if [[ -z "$GOALS" ]]; then
     GOALS="- Make progress on personal and professional goals\n- Build good habits\n- Stay organized"
@@ -170,8 +232,14 @@ echo ""
 echo "How should MARVIN communicate with you?"
 echo "  1) Professional - Clear, direct, business-like"
 echo "  2) Casual - Friendly, relaxed, conversational"
+echo "  2) Casual - Friendly, relaxed, conversational"
 echo "  3) Sarcastic - Dry wit, sardonic, like the original MARVIN"
-read -p "Choose [1/2/3]: " PERSONALITY_CHOICE
+if [[ -n "$MARVIN_PERSONALITY" ]]; then
+    PERSONALITY_CHOICE="$MARVIN_PERSONALITY"
+    echo "Selected: $PERSONALITY_CHOICE"
+else
+    read -p "Choose [1/2/3]: " PERSONALITY_CHOICE
+fi
 
 case $PERSONALITY_CHOICE in
     1)
@@ -194,8 +262,18 @@ echo "What IDE/editor do you use? (for the 'mcode' command)"
 echo "  1) Cursor"
 echo "  2) VS Code"
 echo "  3) Other (enter command)"
+echo "  3) Other (enter command)"
 echo "  4) Skip"
-read -p "Choose [1/2/3/4]: " IDE_CHOICE
+if [[ -n "$MARVIN_HEADLESS" ]]; then
+    IDE_CHOICE="4"
+    if [[ -n "$MARVIN_IDE_CMD" ]]; then
+        IDE_CHOICE="3"
+        IDE_CMD="$MARVIN_IDE_CMD"
+    fi
+    echo "Selected: $IDE_CHOICE"
+else
+    read -p "Choose [1/2/3/4]: " IDE_CHOICE
+fi
 
 case $IDE_CHOICE in
     1)
@@ -205,7 +283,9 @@ case $IDE_CHOICE in
         IDE_CMD="code"
         ;;
     3)
-        read -p "Enter the command to open your IDE (e.g., 'subl', 'idea'): " IDE_CMD
+        if [[ -z "$MARVIN_HEADLESS" ]]; then
+            read -p "Enter the command to open your IDE (e.g., 'subl', 'idea'): " IDE_CMD
+        fi
         ;;
     *)
         IDE_CMD=""
@@ -473,6 +553,21 @@ mcode() {
     fi
 fi
 
+# Create marvin-remote function
+REMOTE_SCRIPT="$WORKSPACE_DIR/.marvin/scripts/start_with_remote.sh"
+MARVIN_REMOTE_FUNCTION="
+# MARVIN - Start with Remote Input Support
+marvin-remote() {
+    \"$REMOTE_SCRIPT\"
+}
+"
+if grep -q "^marvin-remote()" "$SHELL_RC" 2>/dev/null; then
+    print_color "$YELLOW" "marvin-remote alias already exists in $SHELL_RC"
+else
+    echo "$MARVIN_REMOTE_FUNCTION" >> "$SHELL_RC"
+    print_color "$GREEN" "Added 'marvin-remote' command to $SHELL_RC"
+fi
+
 # ============================================================================
 # PHASE 7: Initialize Git
 # ============================================================================
@@ -526,6 +621,7 @@ print_color "$CYAN" "  marvin    - Start MARVIN (Claude Code in your workspace)"
 if [[ -n "$IDE_CMD" ]]; then
     print_color "$CYAN" "  mcode     - Open MARVIN in $IDE_CMD"
 fi
+print_color "$CYAN" "  marvin-remote - Start MARVIN with remote input enabled"
 echo ""
 echo "Once Claude Code starts, type /marvin to begin your first session."
 echo ""

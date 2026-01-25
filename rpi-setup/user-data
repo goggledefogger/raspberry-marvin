@@ -1,0 +1,96 @@
+#cloud-config
+
+# Hostname
+hostname: marvin-pi
+
+# Network Setup (RPi OS + Cloud-init)
+# Note: For best results on RPi OS, use Imager's "Customization" settings or wpa_supplicant.conf.
+# However, this config attempts to set it up if cloud-init network modules are active.
+wifi:
+  wlan0:
+    access-points:
+      "YOUR_WIFI_SSID":
+        password: "YOUR_WIFI_PASSWORD"
+    dhcp4: true
+    dhcp6: false
+
+# User Setup (Default RPi OS user 'pi' is often disabled, so we rely on this)
+users:
+  - name: marvin
+    gecos: Marvin User
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    groups: users, admin, sudo
+    shell: /bin/bash
+    lock_passwd: false
+    # Password: "marvin" (insecure, user should change or use RPi Imager to set)
+    passwd: $6$rounds=4096$w.K/..$1d... (REPLACE WITH HASH OR USE IMAGER)
+
+# Install Packages
+packages:
+  - git
+  - tmux
+  - python3
+  - python3-pip
+  - curl
+  - nodejs
+  - npm
+  - vim
+  - avahi-daemon  # Required for .local hostname resolution (mDNS)
+  - libnss-mdns   # Required for .local hostname resolution
+
+# Run commands on first boot
+runcmd:
+  # 1. Update npm
+  - npm install -g npm@latest
+
+  # 2. Install Claude Code globally
+  - npm install -g @anthropic-ai/claude-code
+
+  # 3. Clone Marvin Template
+  - sudo -u marvin git clone https://github.com/SterlingChin/marvin-template.git /home/marvin/marvin-template
+
+  # 4. Run Setup Non-Interactively
+  - |
+    sudo -u marvin bash -c '
+    export MARVIN_HEADLESS=true
+    export MARVIN_USER_NAME="Marvin Operator"
+    export MARVIN_USER_ROLE="Maker"
+    export MARVIN_PERSONALITY="3"
+    export MARVIN_GOALS="Run Marvin on Raspberry Pi"
+    cd /home/marvin/marvin-template
+    ./.marvin/setup.sh
+    '
+
+  # 5. Enable Remote Input Service on Boot
+  - |
+    cat <<EOF > /etc/systemd/system/marvin-input.service
+    [Unit]
+    Description=Marvin Input Server
+    After=network.target network-online.target
+    Wants=network-online.target
+
+    [Service]
+    Type=simple
+    User=marvin
+    WorkingDirectory=/home/marvin/marvin-template
+    ExecStart=/usr/bin/python3 /home/marvin/marvin-template/.marvin/scripts/input_server.py
+    Restart=always
+    RestartSec=10
+
+    [Install]
+    WantedBy=multi-user.target
+    EOF
+  - systemctl enable marvin-input.service
+  - systemctl start marvin-input.service
+
+write_files:
+  - path: /etc/motd
+    content: |
+      Welcome to your Marvin AI assistant!
+
+      To start manually:
+        marvin-remote
+
+      To connect remotely:
+        http://marvin-pi.local:5000/
+
