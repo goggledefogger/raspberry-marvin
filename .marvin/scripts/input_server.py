@@ -256,6 +256,7 @@ ONBOARDING_HTML = """
 
     <h2 style="color: #ccc; font-size: 1.2em;">System Controls</h2>
     <div style="width: 100%; max-width: 400px; display: flex; flex-direction: column; gap: 10px;">
+        <button onclick="sendSystemAction('restart-marvin')" style="background: #dcb158; color: #000;">Restart Marvin Session</button>
         <button onclick="sendSystemAction('git-pull')" style="background: #444; color: #fff;">Pull Latest Updates</button>
         <div style="display: flex; gap: 10px;">
             <button onclick="confirmAction('reboot')" style="background: #a33; color: #fff;">Reboot Pi</button>
@@ -627,6 +628,22 @@ class InputHandler(http.server.BaseHTTPRequestHandler):
                     self.send_header('Content-type', 'application/json')
                     self.end_headers()
                     self.wfile.write(json.dumps({"status": "ok", "message": output}).encode('utf-8'))
+                    return
+
+                elif action == 'restart-marvin':
+                    # Kill existing session
+                    try:
+                        subprocess.run(['tmux', 'kill-session', '-t', TMUX_SESSION], check=False)
+                    except:
+                        pass
+
+                    # Start new one
+                    ensure_tmux_session()
+
+                    self.send_response(200)
+                    self.send_header('Content-type', 'application/json')
+                    self.end_headers()
+                    self.wfile.write(json.dumps({"status": "ok", "message": "Marvin session restarted."}).encode('utf-8'))
                     return
 
                 elif action == 'reboot':
