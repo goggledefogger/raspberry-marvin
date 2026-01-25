@@ -281,22 +281,22 @@ ONBOARDING_HTML = """
         const storedToken = localStorage.getItem('marvin_token');
         if (storedToken) document.getElementById('token').value = storedToken;
 
-        function toggleToken() {
+        function toggleToken() {{
             const t = document.getElementById('token');
             t.type = t.type === 'password' ? 'text' : 'password';
-        }
+        }}
 
-        async function copyToken() {
+        async function copyToken() {{
             const t = document.getElementById('token');
-            try {
+            try {{
                 await navigator.clipboard.writeText(t.value);
                 alert("Token copied to clipboard!");
-            } catch (err) {
+            }} catch (err) {{
                 t.select();
                 document.execCommand('copy');
                 alert("Token selected! Use Ctrl+C to copy.");
-            }
-        }
+            }}
+        }}
 
         async function saveConfig(e) {{
             e.preventDefault();
