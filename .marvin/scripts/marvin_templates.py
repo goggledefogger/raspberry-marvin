@@ -66,9 +66,7 @@ HTML_TEMPLATE = """
     </div>
 
     <script>
-        // Adjust iframe SRC based on current hostname
-        const frame = document.getElementById('ttyd-frame');
-        if (frame) frame.src = "http://" + window.location.hostname + ":" + {ttyd_port};
+        const ttydUrl = "http://" + window.location.hostname + ":" + {ttyd_port};
 
         // Token Logic
         const urlParams = new URLSearchParams(window.location.search);
@@ -99,6 +97,9 @@ HTML_TEMPLATE = """
         ansi_up.use_classes = false;
 
         async function fetchOutput() {{
+            const simple = document.getElementById('simple-mode');
+            if (simple.style.display === 'none') return; // Don't poll in terminal mode
+
             try {{
                 const res = await fetch('/read');
                 if (res.ok) {{
@@ -112,32 +113,33 @@ HTML_TEMPLATE = """
         }}
 
         // Mode Switching
-        async function toggleMode() {{
+        function toggleMode() {{
             const simple = document.getElementById('simple-mode');
             const terminal = document.getElementById('terminal-mode');
             const toggle = document.getElementById('toggle-btn');
+            const frame = document.getElementById('ttyd-frame');
 
             if (simple.style.display === 'none') {{
+                // Switch to Simple
                 simple.style.display = 'flex';
                 terminal.style.display = 'none';
                 toggle.textContent = "Switch to Interactive Terminal";
                 localStorage.setItem('marvin_view', 'simple');
+                frame.src = ""; // Unload terminal
             }} else {{
+                // Switch to Terminal
                 simple.style.display = 'none';
                 terminal.style.display = 'block';
                 toggle.textContent = "Switch to Simple View";
                 localStorage.setItem('marvin_view', 'terminal');
-                const fr = document.getElementById('ttyd-frame');
-                fr.src = fr.src; // Reload
+                frame.src = ttydUrl; // Load terminal on demand
             }}
         }}
 
         // Initial State
         const savedView = localStorage.getItem('marvin_view');
         if (savedView === 'terminal') {{
-           document.getElementById('simple-mode').style.display = 'none';
-           document.getElementById('terminal-mode').style.display = 'block';
-           document.getElementById('toggle-btn').textContent = "Switch to Simple View";
+           toggleMode(); // This will set the src
         }}
 
         setInterval(fetchOutput, 1000);
