@@ -143,8 +143,31 @@ def inject_input(text=None, key=None):
         subprocess.run(['tmux', 'send-keys', '-t', TMUX_SESSION, 'Enter'], check=True)
 
 def read_terminal_output():
-    """Read recent history from the tmux pane."""
+    """Read recent history from the tmux pane with noise filtering."""
     try:
-        return subprocess.check_output(['tmux', 'capture-pane', '-pt', TMUX_SESSION, '-S', '-2000', '-e'], stderr=subprocess.STDOUT)
+        raw_bytes = subprocess.check_output(['tmux', 'capture-pane', '-pt', TMUX_SESSION, '-S', '-2000', '-e'], stderr=subprocess.STDOUT)
+        text = raw_bytes.decode('utf-8', errors='replace')
+
+        # Filter out Claude Code internal hook logs (e.g. "● Ran 1 stop hook" and indented lines)
+        filtered_lines = []
+        skip_mode = False
+
+        for line in text.splitlines():
+            # Check for start of hook log (matches "● Ran ... hook")
+            if "● Ran" in line and "hook" in line:
+                skip_mode = True
+                continue
+
+            if skip_mode:
+                # If line is indented or empty, it's likely part of the log
+                if not line.strip() or line.startswith(" ") or line.startswith("\t") or line.startswith("  ⎿"):
+                    continue
+                else:
+                    # Found a non-indented line (likely prompt or new output), stop skipping
+                    skip_mode = False
+
+            filtered_lines.append(line)
+
+        return "\n".join(filtered_lines).encode('utf-8')
     except:
         return b"Error reading terminal output."
