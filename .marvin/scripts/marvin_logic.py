@@ -91,6 +91,8 @@ def ensure_ttyd(auth_token):
     cmd = [
         TTYD_PATH, "-p", str(TTYD_PORT), "-c", auth, "-W",
         "-t", "disableLeaveAlert=true", "-t", "fontSize=14",
+        "-t", "enableZmodem=true", "-t", "enableTriggers=true",
+        "-t", "mouseEvents=true",
         "-t", "theme={'background': '#000000'}",
         "tmux", "attach", "-t", TMUX_SESSION
     ]

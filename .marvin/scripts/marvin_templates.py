@@ -41,8 +41,8 @@ HTML_TEMPLATE = """
             font-size: 13px; line-height: 1.4; color: var(--text-dim);
         }
 
-        #terminal-mode { border: 1px solid #333; border-radius: 12px; overflow: hidden; background: #000; position: relative; flex: 1; display: flex; flex-direction: column; }
-        #ttyd-frame { width: 100%; flex: 1; border: none; overflow: auto; -webkit-overflow-scrolling: touch; }
+        #terminal-mode { border: 1px solid #333; border-radius: 12px; overflow: hidden; background: #000; position: relative; flex: 1; display: flex; flex-direction: column; touch-action: auto; }
+        #ttyd-frame { width: 100%; flex: 1; border: none; overflow: auto; -webkit-overflow-scrolling: touch; pointer-events: auto; }
 
         #terminal-auth-hint {
             position: absolute; top: 0; left: 0; right: 0;

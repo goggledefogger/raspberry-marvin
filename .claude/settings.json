@@ -15,7 +15,7 @@
         "hooks": [
           {
             "type": "prompt",
-            "prompt": "Evaluate if Marvin has fulfilled his persistence duties. Context: $ARGUMENTS. \n\nCheck if the user shared new goals, tasks, or information that should be remembered. \nIf yes, check if Marvin has already used its tools to update the 'state/' directory.\n\n- If updates were needed but NOT performed, return: {\"ok\": false, \"reason\": \"You mentioned or learned new information but didn't update your state/ files. Please update state/current.md, state/goals.md, or state/todos.md now to ensure this is remembered.\"}\n- Otherwise, return: {\"ok\": true}",
+            "prompt": "Evaluate Marvin's memory persistence. \nFACTORS: \n1. Did the user provide new info, goals, or tasks? \n2. Did Marvin use a tool (write_to_file, etc.) to update state/current.md, state/goals.md, or state/todos.md in THIS turn? \n\nCRITERIA: If (1) is true and (2) is false, you MUST fail. \n\nRESPONSE FORMAT: Return ONLY a valid JSON object: \n{\"ok\": false, \"reason\": \"Information changed but state/ files were not updated. Update state/current.md, state/goals.md, or state/todos.md BEFORE stopping.\"} \nor \n{\"ok\": true}",
             "timeout": 30
           }
         ]
