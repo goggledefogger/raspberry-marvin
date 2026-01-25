@@ -89,6 +89,10 @@ HTML_TEMPLATE = """
             .controls button { height: 50px; font-size: 1.2rem; }
             #output { font-size: 12px; }
         }
+
+        @media (min-width: 601px) {
+            #terminal-controls { display: none !important; }
+        }
     </style>
 </head>
 <body>
@@ -118,11 +122,19 @@ HTML_TEMPLATE = """
             <button class="ctrl" onclick="sendKey('Enter')" style="background: #28a745; color: #fff; flex: 2;">Enter</button>
         </div>
 
-        <div id="terminal-controls" class="controls" style="display:none">
-            <button class="ctrl" onclick="sendKey('Tab')">Tab</button>
-            <button class="ctrl" onclick="sendKey('Escape')">Esc</button>
-            <button class="ctrl" onclick="sendKey('C-c')">^C</button>
-            <button class="ctrl" onclick="sendKey('Enter')" style="background: #28a745; color: #fff; flex: 1;">Enter</button>
+        <div id="terminal-controls" style="display:none; flex-direction: column; gap: 5px; width: 100%; margin-bottom: 10px;">
+            <div class="controls" style="margin: 0;">
+                <button class="ctrl" onclick="sendKey('Tab')">Tab</button>
+                <button class="ctrl" onclick="sendKey('Up')">&uarr;</button>
+                <button class="ctrl" onclick="sendKey('Escape')">Esc</button>
+                <button class="ctrl" onclick="sendKey('C-c')">^C</button>
+            </div>
+            <div class="controls" style="margin: 0;">
+                <button class="ctrl" onclick="sendKey('Left')">&larr;</button>
+                <button class="ctrl" onclick="sendKey('Down')">&darr;</button>
+                <button class="ctrl" onclick="sendKey('Right')">&rarr;</button>
+                <button class="ctrl" onclick="sendKey('Enter')" style="background: #28a745; color: #fff;">Enter</button>
+            </div>
         </div>
 
         <form id="inputForm" onsubmit="sendCheck(event)">
