@@ -33,20 +33,44 @@ else
     git clone "$REPO_URL" "$TARGET_DIR"
 fi
 
-# 4. Run Setup Non-Interactively
-echo "Running Marvin Setup..."
-cd "$TARGET_DIR"
-export MARVIN_HEADLESS=true
-export MARVIN_USER_NAME="${USER}" # Use current linux user
-export MARVIN_USER_ROLE="Maker"
-export MARVIN_USER_EMPLOYER="Self"
-export MARVIN_GOALS="Build amazing things with Marvin"
-export MARVIN_PERSONALITY="Helpful and concise"
-export MARVIN_USER_ROLE="Maker"
-export MARVIN_PERSONALITY="3"
-export MARVIN_GOALS="Run Marvin on Raspberry Pi"
+# 5. Setup Systemd Service (Input Server)
+echo "Setting up Systemd Service..."
+SERVICE_FILE="/etc/systemd/system/marvin-input.service"
+CURRENT_USER="${USER}"
+USER_HOME="${HOME}"
+REPO_DIR="${USER_HOME}/marvin-template"
+UV_BIN="${USER_HOME}/.local/bin/uv"
 
-./.marvin/setup.sh
+# Verify uv exists (it should, we just installed it)
+if [ ! -f "$UV_BIN" ]; then
+    UV_BIN=$(which uv || echo "")
+fi
+
+sudo bash -c "cat > $SERVICE_FILE" <<EOF
+[Unit]
+Description=Marvin Input Server
+After=network.target network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=$CURRENT_USER
+WorkingDirectory=$REPO_DIR
+Environment="PATH=${USER_HOME}/.local/bin:/usr/local/bin:/usr/bin:/bin"
+ExecStart=$UV_BIN run ${REPO_DIR}/.marvin/scripts/input_server.py
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
+EOF
+
+sudo systemctl daemon-reload
+sudo systemctl enable marvin-input.service
+sudo systemctl restart marvin-input.service
+
+echo -e "${GREEN}Service 'marvin-input' installed and started!${NC}"
+
 
 # 5. Setup Token and Alias (Already done by setup.sh, but let's remind)
 echo -e "${GREEN}Installation Complete!${NC}"
