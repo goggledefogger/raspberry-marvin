@@ -1,0 +1,25 @@
+{
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo '[MARVIN MEMORY PROTOCOL]: You must proactively update state/current.md, state/goals.md, or state/todos.md immediately if this turn involves changes to priorities, information, or tasks.'"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "prompt",
+            "prompt": "Evaluate if Marvin has fulfilled his persistence duties. Context: $ARGUMENTS. \n\nCheck if the user shared new goals, tasks, or information that should be remembered. \nIf yes, check if Marvin has already used its tools to update the 'state/' directory.\n\n- If updates were needed but NOT performed, return: {\"ok\": false, \"reason\": \"You mentioned or learned new information but didn't update your state/ files. Please update state/current.md, state/goals.md, or state/todos.md now to ensure this is remembered.\"}\n- Otherwise, return: {\"ok\": true}",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}
