@@ -340,9 +340,9 @@ ONBOARDING_HTML = """
 
         <label>Default Model</label>
         <select id="model">
-            <option value="haiku">Claude 3.5 Haiku (Fast)</option>
-            <option value="sonnet">Claude 3.5 Sonnet (Pro)</option>
-            <option value="opus">Claude 3 Opus (Strong)</option>
+            <option value="haiku">Claude 4.5 Haiku (Fast)</option>
+            <option value="sonnet">Claude 4.5 Sonnet (Pro)</option>
+            <option value="opus">Claude 4 Opus (Strong)</option>
         </select>
 
         <label>Automation Level</label>
