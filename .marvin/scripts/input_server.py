@@ -36,8 +36,8 @@ HTML_TEMPLATE = """
     <div id="output">Loading session...</div>
 
     <div class="controls">
-        <button class="ctrl" onclick="sendKey('Up')">▲</button>
-        <button class="ctrl" onclick="sendKey('Down')">▼</button>
+        <button class="ctrl" onclick="sendKey('Up')">&uarr;</button>
+        <button class="ctrl" onclick="sendKey('Down')">&darr;</button>
         <button class="ctrl" onclick="sendKey('Escape')">Esc</button>
         <button class="ctrl" onclick="sendKey('C-c')">^C</button>
         <button class="ctrl" onclick="sendKey('Enter')" style="background: #5a5; width: auto;">Enter</button>
@@ -63,7 +63,12 @@ HTML_TEMPLATE = """
         }}
 
         // Ensure input field and buttons have access to token
-        const getToken = () => document.getElementById('token').value || localStorage.getItem('marvin_token') || "";
+        // Prioritize local storage if input is empty
+        const getToken = () => {{
+             const inVal = document.getElementById('token').value;
+             if (inVal) return inVal;
+             return localStorage.getItem('marvin_token') || "";
+        }};
 
         // Auto-Resize Textarea
         const tx = document.getElementById('cmd');
@@ -82,14 +87,19 @@ HTML_TEMPLATE = """
             shouldScroll = (outputDiv.scrollTop + outputDiv.clientHeight >= outputDiv.scrollHeight - 50);
         }});
 
+        // Simple ANSI stripper
+        // Removes majority of CSI codes (colors, cursor moves)
+        function stripAnsi(text) {{
+            return text.replace(/[\u001b\u009b][[()#;?]*(?:[0-9]{{1,4}}(?:;[0-9]{{0,4}})*)?=[0-9A-ORZcf-nqry=><]/g, '');
+        }}
+
         async function fetchOutput() {{
             try {{
                 const res = await fetch('/read');
                 if (res.ok) {{
-                    const text = await res.text();
-                    // Simple ANSI strip (optional, but good for raw tmux output)
-                    // For now preventing HTML injection is basic
-                    outputDiv.textContent = text;
+                    const rawText = await res.text();
+                    const cleanText = stripAnsi(rawText);
+                    outputDiv.textContent = cleanText;
                     if (shouldScroll) outputDiv.scrollTop = outputDiv.scrollHeight;
                 }}
             }} catch (e) {{
