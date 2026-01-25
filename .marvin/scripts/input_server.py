@@ -90,26 +90,29 @@ HTML_TEMPLATE = """
 
         // Polling Output
         const outputDiv = document.getElementById('output');
-        let shouldScroll = true;
 
         // Setup AnsiUp
         const ansi_up = new AnsiUp();
         ansi_up.use_classes = false;
-
-        outputDiv.addEventListener('scroll', () => {{
-            // If user scrolls up, stop auto-scrolling
-            shouldScroll = (outputDiv.scrollTop + outputDiv.clientHeight >= outputDiv.scrollHeight - 50);
-        }});
 
         async function fetchOutput() {{
             try {{
                 const res = await fetch('/read');
                 if (res.ok) {{
                     const rawText = await res.text();
+
+                    // Check if we are near the bottom BEFORE updating
+                    // This prevents 'jump to top' glitches when innerHTML resets layout
+                    const isAtBottom = (outputDiv.scrollTop + outputDiv.clientHeight >= outputDiv.scrollHeight - 50);
+
                     // Convert ANSI to HTML
                     const html = ansi_up.ansi_to_html(rawText);
                     outputDiv.innerHTML = html;
-                    if (shouldScroll) outputDiv.scrollTop = outputDiv.scrollHeight;
+
+                    // Restore position only if we were already following the log
+                    if (isAtBottom) {{
+                        outputDiv.scrollTop = outputDiv.scrollHeight;
+                    }}
                 }}
             }} catch (e) {{
                 console.error("Poll failed", e);
