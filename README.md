@@ -193,3 +193,11 @@ Or type `/help` for a quick reference.
 MARVIN is named after the Paranoid Android from The Hitchhiker's Guide to the Galaxy.
 
 Created by [Sterling Chin](https://sterlingchin.com). Because everyone deserves a chief of staff.
+
+---
+
+## Future Roadmap
+
+- **Voice Interface**: Give Marvin a voice with local Text-to-Speech (TTS) so he can speak his responses. (Planned)
+- **Audio Transcription**: Use a separate tool for live transcription to talk to Marvin naturally. (Planned)
+

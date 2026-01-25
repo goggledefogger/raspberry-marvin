@@ -75,6 +75,7 @@ HTML_TEMPLATE = """
     <div class="status" id="status"></div>
     <div class="links">
         <a href="/onboard">Configure</a>
+        <a href="/memory">Memory</a>
     </div>
 
     <script>
@@ -237,6 +238,18 @@ ONBOARDING_HTML = """
         <button type="submit">Save Configuration</button>
     </form>
     <div class="status" id="status"></div>
+
+    <hr style="width:100%; max-width:400px; border: 0; border-top: 1px solid #444; margin: 30px 0;">
+
+    <h2 style="color: #ccc; font-size: 1.2em;">System Controls</h2>
+    <div style="width: 100%; max-width: 400px; display: flex; flex-direction: column; gap: 10px;">
+        <button onclick="sendSystemAction('git-pull')" style="background: #444; color: #fff;">Pull Latest Updates</button>
+        <div style="display: flex; gap: 10px;">
+            <button onclick="confirmAction('reboot')" style="background: #a33; color: #fff;">Reboot Pi</button>
+            <button onclick="confirmAction('shutdown')" style="background: #800; color: #fff;">Shutdown Pi</button>
+        </div>
+    </div>
+
     <div style="margin-top:20px; font-size: 12px;"><a href="/" style="color: #666; text-decoration: none;">Back to Remote</a></div>
 
     <script>
@@ -275,6 +288,124 @@ ONBOARDING_HTML = """
                 status.textContent = "Connection failed";
             }}
         }}
+
+        async function confirmAction(action) {{
+            if (confirm("Are you sure you want to " + action + "?")) {{
+                await sendSystemAction(action);
+            }}
+        }}
+
+        async function sendSystemAction(action) {{
+            const status = document.getElementById('status');
+            const token = document.getElementById('token').value || localStorage.getItem('marvin_token');
+
+            status.textContent = "Processing " + action + "...";
+
+            try {{
+                const res = await fetch('/system-action', {{
+                    method: 'POST',
+                    headers: {{ 'Content-Type': 'application/json' }},
+                    body: JSON.stringify({{ token: token, action: action }})
+                }});
+
+                const data = await res.json();
+                if (res.ok) {{
+                    status.textContent = "Success: " + (data.message || "Done");
+                }} else {{
+                    status.textContent = "Error: " + (data.error || "Unknown");
+                }}
+            }} catch (err) {{
+                status.textContent = "Connection failed";
+            }}
+        }}
+    </script>
+</body>
+</html>
+"""
+
+MEMORY_HTML = """
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Marvin Memory</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+        body {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: #121212; color: #ccc; margin: 0; display: flex; height: 100vh; overflow: hidden; }}
+        #sidebar {{ width: 250px; background: #1a1a1a; border-right: 1px solid #333; padding: 20px; box-sizing: border-box; display: flex; flex-direction: column; }}
+        #content {{ flex: 1; padding: 40px; overflow-y: auto; background: #121212; color: #ccc; }}
+        h1 {{ color: #dcb158; margin-top: 0; margin-bottom: 20px; font-size: 1.2em; }}
+        ul {{ list-style: none; padding: 0; }}
+        li {{ padding: 10px; cursor: pointer; border-radius: 4px; color: #888; transition: 0.2s; margin-bottom: 2px; }}
+        li:hover {{ background: #333; color: #fff; }}
+        li.active {{ background: #dcb158; color: #000; font-weight: bold; }}
+        a.back {{ color: #666; text-decoration: none; margin-top: auto; font-size: 0.9em; }}
+        /* Markdown Styles */
+        #markdown {{ max-width: 800px; margin: 0 auto; }}
+        #markdown h1, #markdown h2, #markdown h3 {{ color: #dcb158; }}
+        #markdown code {{ background: #333; padding: 2px 4px; border-radius: 3px; font-family: monospace; }}
+        #markdown pre {{ background: #222; padding: 15px; border-radius: 5px; overflow-x: auto; }}
+        #markdown p {{ line-height: 1.6; }}
+        #markdown a {{ color: #dcb158; }}
+    </style>
+</head>
+<body>
+    <div id="sidebar">
+        <h1>Memory Access</h1>
+        <ul id="fileList">Loading...</ul>
+        <a href="/" class="back">&larr; Back to Marvin</a>
+    </div>
+    <div id="content">
+        <div id="markdown">Select a memory file to view...</div>
+    </div>
+
+    <script>
+        // Token Logic
+        const token = localStorage.getItem('marvin_token') || "";
+
+        // Elements
+        const fileList = document.getElementById('fileList');
+        const markdown = document.getElementById('markdown');
+
+        // Fetch List
+        async function loadFiles() {{
+            try {{
+                const res = await fetch('/api/memory/list?token=' + token);
+                const files = await res.json();
+                fileList.innerHTML = "";
+                files.forEach(f => {{
+                    const li = document.createElement('li');
+                    li.textContent = f;
+                    li.onclick = () => loadFile(f, li);
+                    fileList.appendChild(li);
+                }});
+            }} catch (e) {{
+                fileList.innerHTML = "Error loading list. Check console.";
+                console.error(e);
+            }}
+        }}
+
+        // Load File
+        async function loadFile(filename, el) {{
+            // highlight
+            document.querySelectorAll('li').forEach(l => l.classList.remove('active'));
+            el.classList.add('active');
+
+            markdown.innerHTML = "Loading...";
+
+            try {{
+                const res = await fetch('/api/memory/read?file=' + filename + '&token=' + token);
+                if (!res.ok) throw new Error("Failed to load");
+                const text = await res.text();
+                markdown.innerHTML = marked.parse(text);
+            }} catch (e) {{
+                markdown.innerHTML = "Error loading file content.";
+                console.error(e);
+            }}
+        }}
+
+        // Init
+        loadFiles();
     </script>
 </body>
 </html>
@@ -282,6 +413,89 @@ ONBOARDING_HTML = """
 
 class InputHandler(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
+        # API Endpoints for Memory
+        if self.path.startswith('/api/memory/list'):
+             # Verify Token
+             token_val = ""
+             query = urllib.parse.urlparse(self.path).query
+             params = urllib.parse.parse_qs(query)
+             if 'token' in params:
+                 token_val = params['token'][0]
+
+             if token_val != AUTH_TOKEN:
+                 self.send_response(403)
+                 self.end_headers()
+                 self.wfile.write(b'[]')
+                 return
+
+             # List files in state dir
+             try:
+                 script_dir = os.path.dirname(os.path.abspath(__file__))
+                 state_dir = os.path.abspath(os.path.join(script_dir, "../../state"))
+                 files = [f for f in os.listdir(state_dir) if f.endswith('.md')]
+                 files.sort()
+
+                 self.send_response(200)
+                 self.send_header('Content-type', 'application/json')
+                 self.end_headers()
+                 self.wfile.write(json.dumps(files).encode('utf-8'))
+             except Exception as e:
+                 self.send_response(500)
+                 self.end_headers()
+                 self.wfile.write(b'[]')
+             return
+
+        if self.path.startswith('/api/memory/read'):
+             # Verify Token
+             token_val = ""
+             query = urllib.parse.urlparse(self.path).query
+             params = urllib.parse.parse_qs(query)
+             if 'token' in params:
+                 token_val = params['token'][0]
+
+             if token_val != AUTH_TOKEN:
+                 self.send_response(403)
+                 self.end_headers()
+                 self.wfile.write(b'Access Denied')
+                 return
+
+             filename = ""
+             if 'file' in params:
+                 filename = params['file'][0]
+
+             # Security: Basename only
+             filename = os.path.basename(filename)
+
+             try:
+                 script_dir = os.path.dirname(os.path.abspath(__file__))
+                 state_dir = os.path.abspath(os.path.join(script_dir, "../../state"))
+                 filepath = os.path.join(state_dir, filename)
+
+                 if os.path.exists(filepath):
+                     with open(filepath, 'r') as f:
+                         content = f.read()
+                     self.send_response(200)
+                     self.send_header('Content-type', 'text/plain; charset=utf-8')
+                     self.end_headers()
+                     self.wfile.write(content.encode('utf-8'))
+                 else:
+                     self.send_response(404)
+                     self.end_headers()
+                     self.wfile.write(b'File not found')
+             except Exception as e:
+                 self.send_response(500)
+                 self.end_headers()
+                 self.wfile.write(str(e).encode('utf-8'))
+             return
+
+        if self.path == '/memory':
+             self.send_response(200)
+             self.send_header('Content-type', 'text/html')
+             self.end_headers()
+             # Render with empty token (js handles retrieval)
+             self.wfile.write(MEMORY_HTML.format().encode('utf-8'))
+             return
+
         if self.path == '/onboard':
              self.send_response(200)
              self.send_header('Content-type', 'text/html')
@@ -364,6 +578,62 @@ class InputHandler(http.server.BaseHTTPRequestHandler):
                 self.send_header('Content-type', 'application/json')
                 self.end_headers()
                 self.wfile.write(json.dumps({"status": "saved"}).encode('utf-8'))
+
+            except Exception as e:
+                self.send_response(500)
+                self.end_headers()
+                self.wfile.write(json.dumps({"error": str(e)}).encode('utf-8'))
+            return
+
+        if self.path == '/system-action':
+            content_length = int(self.headers['Content-Length'])
+            post_data = self.rfile.read(content_length)
+            try:
+                data = json.loads(post_data)
+
+                # Check Auth
+                client_token = data.get('token', '')
+                if client_token != AUTH_TOKEN:
+                    self.send_response(403)
+                    self.end_headers()
+                    self.wfile.write(json.dumps({"error": "Invalid Token"}).encode('utf-8'))
+                    return
+
+                action = data.get('action', '')
+
+                if action == 'git-pull':
+                    # Pull in the repo dir
+                    script_dir = os.path.dirname(os.path.abspath(__file__))
+                    repo_dir = os.path.abspath(os.path.join(script_dir, "../../"))
+                    res = subprocess.run(['git', '-C', repo_dir, 'pull'], capture_output=True, text=True)
+                    output = res.stdout + "\n" + res.stderr
+                    self.send_response(200)
+                    self.send_header('Content-type', 'application/json')
+                    self.end_headers()
+                    self.wfile.write(json.dumps({"status": "ok", "message": output}).encode('utf-8'))
+                    return
+
+                elif action == 'reboot':
+                    self.send_response(200)
+                    self.send_header('Content-type', 'application/json')
+                    self.end_headers()
+                    self.wfile.write(json.dumps({"status": "ok", "message": "Rebooting..."}).encode('utf-8'))
+                    subprocess.Popen(['sudo', 'reboot'])
+                    return
+
+                elif action == 'shutdown':
+                    self.send_response(200)
+                    self.send_header('Content-type', 'application/json')
+                    self.end_headers()
+                    self.wfile.write(json.dumps({"status": "ok", "message": "Shutting down..."}).encode('utf-8'))
+                    subprocess.Popen(['sudo', 'shutdown', '-h', 'now'])
+                    return
+
+                else:
+                    self.send_response(400)
+                    self.end_headers()
+                    self.wfile.write(json.dumps({"error": "Unknown Action"}).encode('utf-8'))
+                    return
 
             except Exception as e:
                 self.send_response(500)
