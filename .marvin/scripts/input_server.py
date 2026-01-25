@@ -8,6 +8,9 @@ import shlex
 
 PORT = 5000
 TMUX_SESSION = "marvin-session"
+TTYD_PORT = 5001
+TTYD_URL = "https://github.com/tsl0922/ttyd/releases/download/1.7.7/ttyd.aarch64"
+TTYD_PATH = os.path.expanduser("~/.local/bin/ttyd")
 
 def load_token():
     # 1. Try Config File (Persistent)
@@ -58,28 +61,40 @@ HTML_TEMPLATE = """
 <body>
     <h1>Marvin Remote</h1>
 
-    <div id="output">Loading session...</div>
+    <div id="simple-mode" style="display: flex; flex-direction: column; align-items: center; width: 100%; flex: 1;">
+        <div id="output">Loading session...</div>
 
-    <div class="controls">
-        <button class="ctrl" onclick="sendKey('Up')">&uarr;</button>
-        <button class="ctrl" onclick="sendKey('Down')">&darr;</button>
-        <button class="ctrl" onclick="sendKey('Escape')">Esc</button>
-        <button class="ctrl" onclick="sendKey('C-c')">^C</button>
-        <button class="ctrl" onclick="sendKey('Enter')" style="background: #5a5; width: auto;">Enter</button>
+        <div class="controls">
+            <button class="ctrl" onclick="sendKey('Up')">&uarr;</button>
+            <button class="ctrl" onclick="sendKey('Down')">&darr;</button>
+            <button class="ctrl" onclick="sendKey('Escape')">Esc</button>
+            <button class="ctrl" onclick="sendKey('C-c')">^C</button>
+            <button class="ctrl" onclick="sendKey('Enter')" style="background: #5a5; width: auto;">Enter</button>
+        </div>
+
+        <form id="inputForm" onsubmit="sendCheck(event)">
+            <input type="hidden" id="token" value="{token_value}">
+            <textarea id="cmd" placeholder="Message Marvin..." autofocus></textarea>
+            <button type="submit">Send</button>
+        </form>
     </div>
 
-    <form id="inputForm" onsubmit="sendCheck(event)">
-        <input type="hidden" id="token" value="{token_value}">
-        <textarea id="cmd" placeholder="Message Marvin..." autofocus></textarea>
-        <button type="submit">Send</button>
-    </form>
+    <div id="terminal-mode" style="display: none; width: 100%; max-width: 1000px; flex: 1; border: 1px solid #333; border-radius: 8px; overflow: hidden; background: #000;">
+        <iframe id="ttyd-frame" src="" style="width: 100%; height: 100%; border: none;"></iframe>
+    </div>
+
     <div class="status" id="status"></div>
     <div class="links">
+        <button id="toggle-btn" class="ctrl" onclick="toggleMode()" style="background: #333; margin-bottom: 10px;">Switch to Interactive Terminal</button><br>
         <a href="/onboard">Configure</a>
         <a href="/memory">Memory</a>
     </div>
 
     <script>
+        // Adjust iframe SRC based on current hostname
+        const frame = document.getElementById('ttyd-frame');
+        if (frame) frame.src = "http://" + window.location.hostname + ":" + {ttyd_port};
+
         // Token Logic
         const urlParams = new URLSearchParams(window.location.search);
         const urlToken = urlParams.get('token');
@@ -89,7 +104,6 @@ HTML_TEMPLATE = """
         }}
 
         // Ensure input field and buttons have access to token
-        // Prioritize local storage if input is empty
         const getToken = () => {{
              const inVal = document.getElementById('token').value;
              if (inVal) return inVal;
@@ -106,8 +120,6 @@ HTML_TEMPLATE = """
 
         // Polling Output
         const outputDiv = document.getElementById('output');
-
-        // Setup AnsiUp
         const ansi_up = new AnsiUp();
         ansi_up.use_classes = false;
 
@@ -116,26 +128,43 @@ HTML_TEMPLATE = """
                 const res = await fetch('/read');
                 if (res.ok) {{
                     const rawText = await res.text();
-
-                    // Check if we are near the bottom BEFORE updating
-                    // This prevents 'jump to top' glitches when innerHTML resets layout
                     const isAtBottom = (outputDiv.scrollTop + outputDiv.clientHeight >= outputDiv.scrollHeight - 50);
-
-                    // Convert ANSI to HTML
                     const html = ansi_up.ansi_to_html(rawText);
                     outputDiv.innerHTML = html;
-
-                    // Restore position only if we were already following the log
-                    if (isAtBottom) {{
-                        outputDiv.scrollTop = outputDiv.scrollHeight;
-                    }}
+                    if (isAtBottom) outputDiv.scrollTop = outputDiv.scrollHeight;
                 }}
-            }} catch (e) {{
-                console.error("Poll failed", e);
+            }} catch (e) {{}}
+        }}
+
+        // Mode Switching
+        async function toggleMode() {{
+            const simple = document.getElementById('simple-mode');
+            const terminal = document.getElementById('terminal-mode');
+            const toggle = document.getElementById('toggle-btn');
+
+            if (simple.style.display === 'none') {{
+                simple.style.display = 'flex';
+                terminal.style.display = 'none';
+                toggle.textContent = "Switch to Interactive Terminal";
+                localStorage.setItem('marvin_view', 'simple');
+            }} else {{
+                simple.style.display = 'none';
+                terminal.style.display = 'block';
+                toggle.textContent = "Switch to Simple View";
+                localStorage.setItem('marvin_view', 'terminal');
+                const fr = document.getElementById('ttyd-frame');
+                fr.src = fr.src; // Reload
             }}
         }}
 
-        // Poll every 1s
+        // Initial State
+        const savedView = localStorage.getItem('marvin_view');
+        if (savedView === 'terminal') {{
+           document.getElementById('simple-mode').style.display = 'none';
+           document.getElementById('terminal-mode').style.display = 'block';
+           document.getElementById('toggle-btn').textContent = "Switch to Simple View";
+        }}
+
         setInterval(fetchOutput, 1000);
         fetchOutput();
 
@@ -556,7 +585,10 @@ class InputHandler(http.server.BaseHTTPRequestHandler):
             if 'token' in params:
                 token_val = params['token'][0]
 
-            self.wfile.write(HTML_TEMPLATE.format(token_value=token_val).encode('utf-8'))
+            self.wfile.write(HTML_TEMPLATE.format(
+                token_value=token_val,
+                ttyd_port=TTYD_PORT
+            ).encode('utf-8'))
         else:
             self.send_response(404)
             self.end_headers()
@@ -792,6 +824,44 @@ def ensure_tmux_session():
         subprocess.check_call(['tmux', 'send-keys', '-t', TMUX_SESSION, 'Enter'])
         print("Started Marvin in tmux session.")
 
+def ensure_ttyd():
+    """Ensure ttyd is installed and running."""
+    # 1. Download if missing
+    if not os.path.exists(TTYD_PATH):
+        print(f"Downloading ttyd from {TTYD_URL}...")
+        os.makedirs(os.path.dirname(TTYD_PATH), exist_ok=True)
+        try:
+            subprocess.check_call(['curl', '-L', '-o', TTYD_PATH, TTYD_URL])
+            os.chmod(TTYD_PATH, 0o755)
+        except Exception as e:
+            print(f"Failed to download ttyd: {e}")
+            return
+
+    # 2. Check if running
+    try:
+        # Simple check for process on TTYD_PORT
+        output = subprocess.getoutput(f"ss -tulpn | grep :{TTYD_PORT}")
+        if f":{TTYD_PORT}" in output:
+            print(f"ttyd already running on port {TTYD_PORT}")
+            return
+    except:
+        pass
+
+    # 3. Start it
+    print(f"Starting ttyd on port {TTYD_PORT}...")
+    # Auth format: -c user:pass
+    auth = f"marvin:{AUTH_TOKEN}"
+    cmd = [
+        TTYD_PATH,
+        "-p", str(TTYD_PORT),
+        "-c", auth,
+        "-t", "disableLeaveAlert=true",
+        "-t", "fontSize=14",
+        "-t", "theme={'background': '#000000'}",
+        "tmux", "attach", "-t", TMUX_SESSION
+    ]
+    subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
 if __name__ == '__main__':
     print(f"Starting input server on port {PORT}...")
 
@@ -813,6 +883,9 @@ if __name__ == '__main__':
 
     # Ensure Marvin is running
     ensure_tmux_session()
+
+    # Ensure Interactive Terminal (ttyd) is running
+    ensure_ttyd()
 
     if AUTH_TOKEN == "default-insecure-token":
         print("WARNING: Using insecure default token. Set MARVIN_REMOTE_TOKEN env var.")
