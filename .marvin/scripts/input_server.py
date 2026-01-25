@@ -20,8 +20,10 @@ HTML_TEMPLATE = """
         h1 {{ color: #dcb158; margin-bottom: 20px; margin-top: 0; }}
         #output {{ flex: 1; width: 100%; max-width: 800px; background: #222; border: 1px solid #444; border-radius: 8px; padding: 15px; overflow-y: auto; white-space: pre-wrap; font-family: "Menlo", "Monaco", "Courier New", monospace; font-size: 14px; margin-bottom: 20px; box-sizing: border-box; }}
         form {{ width: 100%; max-width: 800px; display: flex; gap: 10px; }}
+        .controls {{ width: 100%; max-width: 800px; display: flex; gap: 5px; margin-bottom: 10px; justify-content: flex-end; }}
         textarea {{ flex: 1; height: 50px; padding: 10px; border-radius: 8px; border: 1px solid #444; background: #333; color: #fff; font-size: 16px; box-sizing: border-box; resize: none; }}
-        button {{ width: 80px; border-radius: 8px; border: none; background: #dcb158; color: #000; font-weight: bold; font-size: 16px; cursor: pointer; transition: background 0.2s; }}
+        button {{ border-radius: 8px; border: none; background: #dcb158; color: #000; font-weight: bold; font-size: 14px; cursor: pointer; transition: background 0.2s; padding: 10px 15px; }}
+        button.ctrl {{ background: #444; color: #fff; }}
         button:active {{ background: #b08d46; }}
         .status {{ margin-top: 5px; font-size: 12px; opacity: 0.8; height: 20px; text-align: center; }}
         .links {{ margin-top: 10px; font-size: 12px; }}
@@ -32,6 +34,14 @@ HTML_TEMPLATE = """
     <h1>Marvin Remote</h1>
 
     <div id="output">Loading session...</div>
+
+    <div class="controls">
+        <button class="ctrl" onclick="sendKey('Up')">▲</button>
+        <button class="ctrl" onclick="sendKey('Down')">▼</button>
+        <button class="ctrl" onclick="sendKey('Escape')">Esc</button>
+        <button class="ctrl" onclick="sendKey('C-c')">^C</button>
+        <button class="ctrl" onclick="sendKey('Enter')" style="background: #5a5; width: auto;">Enter</button>
+    </div>
 
     <form id="inputForm" onsubmit="sendCheck(event)">
         <input type="hidden" id="token" value="{token_value}">
@@ -48,13 +58,12 @@ HTML_TEMPLATE = """
         const urlParams = new URLSearchParams(window.location.search);
         const urlToken = urlParams.get('token');
         if (urlToken) {{
-            document.getElementById('token').value = urlToken;
             window.history.replaceState({{}}, document.title, "/");
             localStorage.setItem('marvin_token', urlToken);
-        }} else {{
-            const storedToken = localStorage.getItem('marvin_token');
-            if (storedToken) document.getElementById('token').value = storedToken;
         }}
+
+        // Ensure input field and buttons have access to token
+        const getToken = () => document.getElementById('token').value || localStorage.getItem('marvin_token') || "";
 
         // Auto-Resize Textarea
         const tx = document.getElementById('cmd');
@@ -92,38 +101,52 @@ HTML_TEMPLATE = """
         setInterval(fetchOutput, 1000);
         fetchOutput();
 
-        // Send Logic
-        async function sendCheck(e) {{
-            e.preventDefault();
-            const cmd = document.getElementById('cmd');
-            const token = document.getElementById('token');
+        // Generic Send Function
+        async function postData(payload) {{
             const status = document.getElementById('status');
-
-            if (!cmd.value.trim()) return;
-
             status.textContent = "Sending...";
+
+            // Attach token
+            payload.token = getToken();
 
             try {{
                 const res = await fetch('/inject', {{
                     method: 'POST',
                     headers: {{ 'Content-Type': 'application/json' }},
-                    body: JSON.stringify({{ text: cmd.value, token: token.value }})
+                    body: JSON.stringify(payload)
                 }});
 
                 if (res.ok) {{
                     status.textContent = "Sent!";
-                    cmd.value = "";
-                    cmd.style.height = "50px";
-                    setTimeout(() => status.textContent = "", 2000);
-                    // Force refresh immediately
-                    setTimeout(fetchOutput, 500);
+                    setTimeout(() => status.textContent = "", 1000);
+                    setTimeout(fetchOutput, 200);
+                    return true;
                 }} else {{
                     const err = await res.json();
                     status.textContent = "Error: " + (err.error || "Unknown");
+                    return false;
                 }}
             }} catch (err) {{
                 status.textContent = "Connection failed";
+                return false;
             }}
+        }}
+
+        // Send Text
+        async function sendCheck(e) {{
+            e.preventDefault();
+            const cmd = document.getElementById('cmd');
+            if (!cmd.value.trim()) return;
+
+            if (await postData({{ text: cmd.value }})) {{
+                cmd.value = "";
+                cmd.style.height = "50px";
+            }}
+        }}
+
+        // Send Special Key
+        async function sendKey(keyName) {{
+            await postData({{ key: keyName }});
         }}
 
         // Enter to submit
@@ -327,12 +350,19 @@ class InputHandler(http.server.BaseHTTPRequestHandler):
                     return
 
                 text = data.get('text', '')
-                if text:
-                    # Inject into tmux
-                    # -t target-pane
-                    # send-keys: text + Enter
-                    subprocess.run(['tmux', 'send-keys', '-t', TMUX_SESSION, text, 'Enter'], check=True)
+                key = data.get('key', '')
 
+                if key:
+                     # Send special key directly
+                    subprocess.run(['tmux', 'send-keys', '-t', TMUX_SESSION, key], check=True)
+                    self.send_response(200)
+                    self.send_header('Content-type', 'application/json')
+                    self.end_headers()
+                    self.wfile.write(json.dumps({"status": "ok", "k": key}).encode('utf-8'))
+
+                elif text:
+                    # Inject text + Enter
+                    subprocess.run(['tmux', 'send-keys', '-t', TMUX_SESSION, text, 'Enter'], check=True)
                     self.send_response(200)
                     self.send_header('Content-type', 'application/json')
                     self.end_headers()
@@ -340,11 +370,12 @@ class InputHandler(http.server.BaseHTTPRequestHandler):
                 else:
                     self.send_response(400)
                     self.end_headers()
-                    self.wfile.write(b'{"error": "No text provided"}')
+                    self.wfile.write(b'{"error": "No text or key provided"}')
             except Exception as e:
                 self.send_response(500)
                 self.end_headers()
                 self.wfile.write(json.dumps({"error": str(e)}).encode('utf-8'))
+            return
         else:
             self.send_response(404)
             self.end_headers()
