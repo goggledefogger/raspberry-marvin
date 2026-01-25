@@ -7,37 +7,56 @@ HTML_TEMPLATE = """
     <script src="https://cdn.jsdelivr.net/npm/ansi_up@5.1.0/ansi_up.min.js"></script>
     <style>
         :root { --primary: #dcb158; --bg: #121212; --surface: #1e1e1e; --text: #fff; --text-dim: #ccc; }
+
+        /* App Shell Layout */
+        html, body { height: 100%; margin: 0; padding: 0; overflow: hidden; }
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            background: var(--bg); color: var(--text); padding: 15px;
+            background: var(--bg); color: var(--text);
             display: flex; flex-direction: column; align-items: center;
-            height: 100vh; height: -webkit-fill-available; box-sizing: border-box; margin: 0;
-            overflow: hidden;
         }
-        h1 { color: var(--primary); margin: 0 0 10px 0; font-size: 1.5rem; flex-shrink: 0; }
 
-        #simple-mode { display: flex; flex-direction: column; align-items: center; width: 100%; flex: 1; min-height: 0; }
+        header { width: 100%; text-align: center; padding: 15px 0 5px 0; flex-shrink: 0; }
+        h1 { color: var(--primary); margin: 0; font-size: 1.4rem; }
+
+        main {
+            flex: 1; width: 100%; max-width: 1000px; display: flex; flex-direction: column;
+            min-height: 0; padding: 0 15px; box-sizing: border-box;
+        }
+
+        footer {
+            width: 100%; max-width: 800px; flex-shrink: 0; padding: 10px 15px 20px 15px;
+            box-sizing: border-box; display: flex; flex-direction: column; align-items: center;
+        }
+
+        /* View Containers */
+        #simple-mode, #terminal-mode { display: flex; flex-direction: column; flex: 1; min-height: 0; width: 100%; }
 
         #output {
-            flex: 1; width: 100%; max-width: 1000px;
-            background: var(--surface); border: 1px solid #333; border-radius: 12px;
+            flex: 1; width: 100%; background: var(--surface); border: 1px solid #333; border-radius: 12px;
             padding: 12px; overflow-y: auto; overflow-x: hidden;
             white-space: pre-wrap; word-break: break-all;
             font-family: "Menlo", "Monaco", "Courier New", monospace;
-            font-size: 12px; margin-bottom: 12px; box-sizing: border-box;
-            line-height: 1.4; color: var(--text-dim);
-            align-self: stretch; margin-left: auto; margin-right: auto;
+            font-size: 13px; line-height: 1.4; color: var(--text-dim);
         }
 
-        .controls {
-            width: 100%; max-width: 800px; display: flex; flex-wrap: wrap;
-            gap: 8px; margin-bottom: 12px; justify-content: center; flex-shrink: 0;
-        }
-        .controls button { flex: 1; min-width: 60px; height: 44px; padding: 0; }
+        #terminal-mode { border: 1px solid #333; border-radius: 12px; overflow: hidden; background: #000; position: relative; }
+        #ttyd-frame { width: 100%; flex: 1; border: none; }
 
-        form { width: 100%; max-width: 800px; display: flex; gap: 10px; align-items: flex-end; flex-shrink: 0; }
+        #terminal-auth-hint {
+            position: absolute; top: 0; left: 0; right: 0;
+            background: rgba(220, 177, 88, 0.95); color: #000;
+            padding: 8px; font-size: 11px; text-align: center;
+            z-index: 10; font-weight: bold; backdrop-filter: blur(4px);
+        }
+
+        /* Form & Controls */
+        .controls { width: 100%; display: flex; gap: 8px; margin-bottom: 10px; margin-top: 5px; }
+        .controls button { flex: 1; height: 44px; padding: 0; }
+
+        form { width: 100%; display: flex; gap: 10px; align-items: flex-end; }
         textarea {
-            flex: 1; min-height: 44px; max-height: 120px; padding: 12px;
+            flex: 1; min-height: 44px; max-height: 100px; padding: 12px;
             border-radius: 12px; border: 1px solid #444; background: #333;
             color: #fff; font-size: 16px; box-sizing: border-box; resize: none;
             line-height: 1.4;
@@ -52,46 +71,42 @@ HTML_TEMPLATE = """
         button.ctrl { background: #444; color: #fff; }
         button:active { transform: scale(0.98); opacity: 0.8; }
 
-        #terminal-mode {
-            display: none; width: 100%; max-width: 1200px;
-            flex: 1; min-height: 0;
-            flex-direction: column; align-self: stretch;
-            border: 1px solid #333; border-radius: 12px; overflow: hidden;
-            background: #000; position: relative; margin-bottom: 10px;
-            margin-left: auto; margin-right: auto;
-        }
+        .status { font-size: 12px; opacity: 0.8; height: 18px; margin: 2px 0; text-align: center; }
+        .links { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+        .links-row { display: flex; gap: 20px; }
+        .links a { color: #888; text-decoration: none; font-size: 14px; }
 
-        #terminal-auth-hint {
-            position: absolute; top: 0; left: 0; right: 0;
-            background: rgba(220, 177, 88, 0.95); color: #000;
-            padding: 10px; font-size: 12px; text-align: center;
-            z-index: 10; font-weight: bold; backdrop-filter: blur(4px);
-        }
-
-        #ttyd-frame { width: 100%; flex: 1; border: none; min-height: 0; }
-
-        .status { margin-top: 5px; font-size: 12px; opacity: 0.8; height: 15px; text-align: center; flex-shrink: 0; }
-        .links { margin-top: 5px; text-align: center; width: 100%; flex-shrink: 0; }
-        .links a { color: #888; text-decoration: none; margin: 0 15px; font-size: 14px; }
+        #toggle-btn { width: 100%; max-width: 300px; background: #333; color: #fff; height: 40px; }
 
         @media (max-width: 600px) {
-            body { padding: 10px; }
+            header { padding: 10px 0 0 0; }
             h1 { font-size: 1.2rem; }
-            #output { font-size: 11px; padding: 8px; border-radius: 8px; }
+            main { padding: 5px 10px; }
+            footer { padding: 5px 10px 15px 10px; }
             .controls button { height: 50px; font-size: 1.2rem; }
-            textarea { border-radius: 8px; }
-            button { border-radius: 8px; }
-            .links a { display: inline-block; margin: 10px 10px; }
+            #output { font-size: 12px; }
         }
     </style>
 </head>
 <body>
-    <h1>Marvin Remote</h1>
+    <header><h1>Marvin Remote</h1></header>
 
-    <div id="simple-mode">
-        <div id="output">Loading session...</div>
+    <main>
+        <div id="simple-mode">
+            <div id="output">Loading session...</div>
+        </div>
 
-        <div class="controls">
+        <div id="terminal-mode" style="display:none">
+            <div id="terminal-auth-hint">
+                🔒 Login: <code>marvin</code> / <code>[Your Token]</code>
+                <button onclick="this.parentElement.style.display='none'" style="display:inline; margin-left: 8px; padding: 2px 6px; font-size: 10px; background: #000; color: #fff; border-radius: 4px;">Hide</button>
+            </div>
+            <iframe id="ttyd-frame" src="" style="width: 100%; height: 100%; border: none;"></iframe>
+        </div>
+    </main>
+
+    <footer>
+        <div id="simple-controls" class="controls">
             <button class="ctrl" onclick="sendKey('Up')">&uarr;</button>
             <button class="ctrl" onclick="sendKey('Down')">&darr;</button>
             <button class="ctrl" onclick="sendKey('Escape')">Esc</button>
@@ -102,26 +117,19 @@ HTML_TEMPLATE = """
         <form id="inputForm" onsubmit="sendCheck(event)">
             <input type="hidden" id="token" value="{{ token_value }}">
             <textarea id="cmd" placeholder="Message Marvin..." autofocus rows="1"></textarea>
-            <button type="submit" style="height: 44px;">Send</button>
+            <button type="submit" style="height: 44px; flex-shrink: 0;">Send</button>
         </form>
-    </div>
 
-    <div id="terminal-mode">
-        <div id="terminal-auth-hint">
-            🔒 Login: <code>marvin</code> / <code>[Your Token]</code>
-            <button onclick="this.parentElement.style.display='none'" style="display:inline; margin-left: 8px; padding: 4px 8px; font-size: 10px; background: #000; color: #fff; border-radius: 4px;">Hide</button>
-        </div>
-        <iframe id="ttyd-frame" src="" style="width: 100%; flex: 1; border: none;"></iframe>
-    </div>
+        <div class="status" id="status"></div>
 
-    <div class="status" id="status"></div>
-    <div class="links">
-        <button id="toggle-btn" class="ctrl" onclick="toggleMode()" style="background: #333; margin: 0 auto 10px auto; width: 100%; max-width: 300px;">Switch to Interactive Terminal</button>
-        <div>
-            <a href="/onboard">Configure</a>
-            <a href="/memory">Memory Explorer</a>
+        <div class="links">
+            <button id="toggle-btn" class="ctrl" onclick="toggleMode()">Switch to Interactive Terminal</button>
+            <div class="links-row">
+                <a href="/onboard">Configure</a>
+                <a href="/memory">Memory Explorer</a>
+            </div>
         </div>
-    </div>
+    </footer>
 
     <script>
     {% raw %}
@@ -137,7 +145,6 @@ HTML_TEMPLATE = """
 
         const getToken = () => {
              const inVal = document.getElementById('token').value;
-             // Check if it's a real token (not a jinja placeholder)
              if (inVal && inVal.length > 20 && !inVal.includes('{{')) return inVal;
              return localStorage.getItem('marvin_token') || "";
         };
@@ -146,7 +153,7 @@ HTML_TEMPLATE = """
         const tx = document.getElementById('cmd');
         tx.addEventListener("input", function() {
             this.style.height = '44px';
-            this.style.height = Math.min(this.scrollHeight, 120) + "px";
+            this.style.height = Math.min(this.scrollHeight, 100) + "px";
         });
 
         // Polling Output
@@ -158,8 +165,12 @@ HTML_TEMPLATE = """
                 const res = await fetch('/read');
                 if (res.ok) {
                     const rawText = await res.text();
-                    const isAtBottom = (outputDiv.scrollTop + outputDiv.clientHeight >= outputDiv.scrollHeight - 80);
+
+                    // Fixed Scroll Calculation
+                    const isAtBottom = (outputDiv.scrollHeight - outputDiv.scrollTop - outputDiv.clientHeight < 40);
+
                     outputDiv.innerHTML = ansi_up.ansi_to_html(rawText);
+
                     if (isAtBottom) {
                         outputDiv.scrollTop = outputDiv.scrollHeight;
                     }
@@ -170,18 +181,21 @@ HTML_TEMPLATE = """
         function toggleMode() {
             const simple = document.getElementById('simple-mode');
             const terminal = document.getElementById('terminal-mode');
+            const simpleCtrls = document.getElementById('simple-controls');
             const toggle = document.getElementById('toggle-btn');
             const frame = document.getElementById('ttyd-frame');
 
             if (simple.style.display === 'none') {
                 simple.style.display = 'flex';
                 terminal.style.display = 'none';
+                simpleCtrls.style.display = 'flex';
                 toggle.textContent = "Switch to Interactive Terminal";
                 localStorage.setItem('marvin_view', 'simple');
                 frame.src = "";
             } else {
                 simple.style.display = 'none';
                 terminal.style.display = 'flex';
+                simpleCtrls.style.display = 'none';
                 toggle.textContent = "Switch to Simple View";
                 localStorage.setItem('marvin_view', 'terminal');
                 frame.src = ttydUrl;
@@ -196,7 +210,7 @@ HTML_TEMPLATE = """
 
         async function postData(payload) {
             const status = document.getElementById('status');
-            status.textContent = "Sending...";
+            status.textContent = "Syncing...";
             payload.token = getToken();
             try {
                 const res = await fetch('/inject', {
@@ -205,8 +219,8 @@ HTML_TEMPLATE = """
                     body: JSON.stringify(payload)
                 });
                 if (res.ok) {
-                    status.textContent = "Sent!";
-                    setTimeout(() => status.textContent = "", 800);
+                    status.textContent = "Success";
+                    setTimeout(() => status.textContent = "", 1000);
                     setTimeout(fetchOutput, 100);
                     return true;
                 } else {
