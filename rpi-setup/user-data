@@ -56,46 +56,10 @@ runcmd:
   # 1. Update npm
   - npm install -g npm@latest
 
-  # Install uv for marvin user
-  - sudo -u marvin bash -c 'curl -LsSf https://astral.sh/uv/install.sh | sh'
-
-  # 2. Install Claude Code globally
-  - npm install -g @anthropic-ai/claude-code
-
-  # 3. Clone Marvin Repo
-  - sudo -u marvin git clone https://github.com/goggledefogger/raspberry-marvin.git /home/marvin/marvin
-
-  # 4. Run Setup Non-Interactively
+  # 2. Clone Marvin Repo and run Auto-Install
   - |
     sudo -u marvin bash -c '
-    export MARVIN_HEADLESS=true
-    export MARVIN_USER_NAME="Marvin Operator"
-    export MARVIN_USER_ROLE="Maker"
-    export MARVIN_PERSONALITY="3"
-    export MARVIN_GOALS="Run Marvin on Raspberry Pi"
+    git clone https://github.com/goggledefogger/raspberry-marvin.git /home/marvin/marvin
     cd /home/marvin/marvin
-    ./.marvin/setup.sh
+    bash ./rpi-setup/auto-install.sh
     '
-
-  # 5. Enable Remote Input Service on Boot
-  - |
-    cat <<EOF > /etc/systemd/system/marvin-input.service
-    [Unit]
-    Description=Marvin Input Server
-    After=network.target network-online.target
-    Wants=network-online.target
-
-    [Service]
-    Type=simple
-    User=marvin
-    WorkingDirectory=/home/marvin/marvin
-    Environment="PATH=/home/marvin/.local/bin:/usr/local/bin:/usr/bin:/bin"
-    ExecStart=/home/marvin/.local/bin/uv run /home/marvin/marvin/.marvin/scripts/input_server.py
-    Restart=always
-    RestartSec=10
-
-    [Install]
-    WantedBy=multi-user.target
-    EOF
-  - systemctl enable marvin-input.service
-  - systemctl start marvin-input.service
