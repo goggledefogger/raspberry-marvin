@@ -7,7 +7,21 @@ import urllib.parse
 
 PORT = 5000
 TMUX_SESSION = "marvin-session"
-AUTH_TOKEN = os.environ.get("MARVIN_REMOTE_TOKEN", "default-insecure-token")
+
+def load_token():
+    # 1. Try Config File (Persistent)
+    try:
+        with open(os.path.expanduser("~/.marvin/state/user.json")) as f:
+            cfg = json.load(f)
+            if "token" in cfg and cfg["token"]:
+                return cfg["token"]
+    except:
+        pass
+
+    # 2. Try Environment Variable (Systemd)
+    return os.environ.get("MARVIN_REMOTE_TOKEN", "default-insecure-token")
+
+AUTH_TOKEN = load_token()
 
 HTML_TEMPLATE = """
 <!DOCTYPE html>
