@@ -52,7 +52,7 @@ HTML_TEMPLATE = """
 
         #terminal-mode {
             display: none; width: 100%; max-width: 1000px;
-            flex: 1; min-height: 0; /* Important for flex growth */
+            flex: 1; min-height: 0;
             border: 1px solid #333; border-radius: 12px; overflow: hidden;
             background: #000; position: relative; margin-bottom: 10px;
         }
@@ -118,7 +118,8 @@ HTML_TEMPLATE = """
     </div>
 
     <script>
-        const ttydUrl = "http://" + window.location.hostname + ":" + "{{ ttyd_port }}";
+    {% raw %}
+        const ttydUrl = "http://" + window.location.hostname + ":" + {% endraw %}"{{ ttyd_port }}"{% raw %};
 
         // Token Logic
         const urlParams = new URLSearchParams(window.location.search);
@@ -130,7 +131,6 @@ HTML_TEMPLATE = """
 
         const getToken = () => {
              const inVal = document.getElementById('token').value;
-             // Check if it's a real token (not a jinja placeholder)
              if (inVal && inVal.length > 20 && !inVal.includes('{{')) return inVal;
              return localStorage.getItem('marvin_token') || "";
         };
@@ -172,7 +172,7 @@ HTML_TEMPLATE = """
                 frame.src = "";
             } else {
                 simple.style.display = 'none';
-                terminal.style.display = 'flex'; // Use flex to respect body's flex layout
+                terminal.style.display = 'flex';
                 toggle.textContent = "Switch to Simple View";
                 localStorage.setItem('marvin_view', 'terminal');
                 frame.src = ttydUrl;
@@ -229,6 +229,7 @@ HTML_TEMPLATE = """
                 sendCheck(e);
             }
         });
+    {% endraw %}
     </script>
 </body>
 </html>
@@ -345,6 +346,7 @@ ONBOARDING_HTML = """
     <a href="/" class="back-link">&larr; Back to Dashboard</a>
 
     <script>
+    {% raw %}
         const storedToken = localStorage.getItem('marvin_token');
         if (storedToken) document.getElementById('token').value = storedToken;
 
@@ -407,8 +409,9 @@ ONBOARDING_HTML = """
                 });
                 const data = await res.json();
                 status.textContent = res.ok ? "Success" : "Error: " + data.error;
-            } catch (err) {{ status.textContent = "Failed"; }}
+            } catch (err) { status.textContent = "Failed"; }
         }
+    {% endraw %}
     </script>
 </body>
 </html>
@@ -488,6 +491,7 @@ MEMORY_HTML = """
     </div>
 
     <script>
+    {% raw %}
         // Token Logic
         const urlParams = new URLSearchParams(window.location.search);
         const urlToken = urlParams.get('token');
@@ -499,7 +503,6 @@ MEMORY_HTML = """
 
         const getToken = () => {
              const fb = document.getElementById('token-fallback').value;
-             // Check if it's a real token
              if (fb && fb.length > 20 && !fb.includes('{{')) return fb;
              return localStorage.getItem('marvin_token') || "";
         }
@@ -543,6 +546,7 @@ MEMORY_HTML = """
         }
 
         loadFiles();
+    {% endraw %}
     </script>
 </body>
 </html>
