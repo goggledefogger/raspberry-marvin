@@ -413,12 +413,26 @@ def ensure_tmux_session():
         print(f"Creating new session: {TMUX_SESSION}")
         subprocess.check_call(['tmux', 'new-session', '-d', '-s', TMUX_SESSION])
 
-        # Start Marvin (Claude)
+        # Start Marvin (Claude) with personality injection
         # We assume default workspace ~/marvin for headless reliability
-        # Also need to make sure we source the environment/aliases or call claude directly
         # 'claude' should be in path if installed via npm -g
+        # We launch with an initial prompt so Marvin activates immediately
+
+        # Determine user name (fallback to 'Maker')
+        user_name = "Maker"
+        try:
+            with open(os.path.expanduser("~/.marvin/state/user.json")) as f:
+                user_name = json.load(f).get("name", "Maker")
+        except:
+            pass
+
+        prompt = f"Hello! You are Marvin, an AI assistant on a Raspberry Pi. Check the current directory for context. Act alive and ready to help. Greet {user_name}."
+
+        # Escape quotes for shell safety if needed, though simple strings are usually fine
         # We use a slight delay to ensure session is ready
-        init_cmd = "cd ~/marvin && claude"
+        # cd ~/marvin && claude "PROMPT"
+        init_cmd = f'cd ~/marvin && claude "{prompt}"'
+
         subprocess.check_call(['tmux', 'send-keys', '-t', TMUX_SESSION, init_cmd, 'Enter'])
         print("Started Marvin in tmux session.")
 
