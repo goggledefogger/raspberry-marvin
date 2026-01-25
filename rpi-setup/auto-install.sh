@@ -15,7 +15,12 @@ sudo apt-get update
 sudo apt-get install -y git tmux python3 curl nodejs npm
 
 # Install uv
-curl -LsSf https://astral.sh/uv/install.sh | sh
+if [ -f "$HOME/.local/bin/uv" ]; then
+    echo "uv already installed."
+else
+    echo "Installing uv..."
+    curl -LsSf https://astral.sh/uv/install.sh | sh
+fi
 source "$HOME/.local/bin/env" || true
 
 # 2. Install Claude Code
