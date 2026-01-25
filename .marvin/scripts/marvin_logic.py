@@ -89,7 +89,7 @@ def ensure_ttyd(auth_token):
     print(f"Starting ttyd on port {TTYD_PORT}...")
     auth = f"marvin:{auth_token}"
     cmd = [
-        TTYD_PATH, "-p", str(TTYD_PORT), "-c", auth,
+        TTYD_PATH, "-p", str(TTYD_PORT), "-c", auth, "-W",
         "-t", "disableLeaveAlert=true", "-t", "fontSize=14",
         "-t", "theme={'background': '#000000'}",
         "tmux", "attach", "-t", TMUX_SESSION

@@ -3,36 +3,84 @@ HTML_TEMPLATE = """
 <html>
 <head>
     <title>Marvin Remote</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0">
     <script src="https://cdn.jsdelivr.net/npm/ansi_up@5.1.0/ansi_up.min.js"></script>
     <style>
-        body {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: #121212; color: #fff; padding: 20px; display: flex; flex-direction: column; align-items: center; height: 100vh; box-sizing: border-box; }}
-        h1 {{ color: #dcb158; margin-bottom: 20px; margin-top: 0; }}
-        /* Terminal Window style */
+        :root {{ --primary: #dcb158; --bg: #121212; --surface: #1e1e1e; --text: #fff; --text-dim: #ccc; }}
+        body {{
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background: var(--bg); color: var(--text); padding: 15px;
+            display: flex; flex-direction: column; align-items: center;
+            height: 100vh; height: -webkit-fill-available; box-sizing: border-box; margin: 0;
+        }}
+        h1 {{ color: var(--primary); margin: 0 0 15px 0; font-size: 1.5rem; }}
+
+        #simple-mode {{ display: flex; flex-direction: column; align-items: center; width: 100%; flex: 1; min-height: 0; }}
+
         #output {{
             flex: 1; width: 100%; max-width: 800px;
-            background: #1e1e1e; border: 1px solid #333; border-radius: 8px;
-            padding: 15px; overflow-y: auto; overflow-x: auto;
+            background: var(--surface); border: 1px solid #333; border-radius: 12px;
+            padding: 12px; overflow-y: auto; overflow-x: auto;
             white-space: pre; font-family: "Menlo", "Monaco", "Courier New", monospace;
-            font-size: 13px; margin-bottom: 20px; box-sizing: border-box;
-            line-height: normal;
-            color: #ccc;
+            font-size: 12px; margin-bottom: 15px; box-sizing: border-box;
+            line-height: 1.4; color: var(--text-dim);
         }}
-        form {{ width: 100%; max-width: 800px; display: flex; gap: 10px; }}
-        .controls {{ width: 100%; max-width: 800px; display: flex; gap: 5px; margin-bottom: 10px; justify-content: flex-end; }}
-        textarea {{ flex: 1; height: 50px; padding: 10px; border-radius: 8px; border: 1px solid #444; background: #333; color: #fff; font-size: 16px; box-sizing: border-box; resize: none; }}
-        button {{ border-radius: 8px; border: none; background: #dcb158; color: #000; font-weight: bold; font-size: 14px; cursor: pointer; transition: background 0.2s; padding: 10px 15px; }}
+
+        .controls {{
+            width: 100%; max-width: 800px; display: flex; flex-wrap: wrap;
+            gap: 8px; margin-bottom: 15px; justify-content: center;
+        }}
+        .controls button {{ flex: 1; min-width: 60px; height: 44px; padding: 0; }}
+
+        form {{ width: 100%; max-width: 800px; display: flex; gap: 10px; align-items: flex-end; }}
+        textarea {{
+            flex: 1; min-height: 44px; max-height: 150px; padding: 12px;
+            border-radius: 12px; border: 1px solid #444; background: #333;
+            color: #fff; font-size: 16px; box-sizing: border-box; resize: none;
+            line-height: 1.4;
+        }}
+
+        button {{
+            border-radius: 12px; border: none; background: var(--primary);
+            color: #000; font-weight: bold; font-size: 14px; cursor: pointer;
+            transition: opacity 0.2s, transform 0.1s; padding: 10px 20px;
+            display: flex; align-items: center; justify-content: center;
+        }}
         button.ctrl {{ background: #444; color: #fff; }}
-        button:active {{ background: #b08d46; }}
-        .status {{ margin-top: 5px; font-size: 12px; opacity: 0.8; height: 20px; text-align: center; }}
-        .links {{ margin-top: 10px; font-size: 12px; }}
-        .links a {{ color: #666; text-decoration: none; margin: 0 10px; }}
+        button:active {{ transform: scale(0.98); opacity: 0.8; }}
+
+        #terminal-mode {{
+            display: none; width: 100%; max-width: 1000px; flex: 1;
+            border: 1px solid #333; border-radius: 12px; overflow: hidden;
+            background: #000; position: relative;
+        }}
+
+        #terminal-auth-hint {{
+            position: absolute; top: 0; left: 0; right: 0;
+            background: rgba(220, 177, 88, 0.95); color: #000;
+            padding: 10px; font-size: 12px; text-align: center;
+            z-index: 10; font-weight: bold; backdrop-filter: blur(4px);
+        }}
+
+        .status {{ margin-top: 5px; font-size: 12px; opacity: 0.8; height: 15px; text-align: center; }}
+        .links {{ margin-top: 10px; text-align: center; width: 100%; }}
+        .links a {{ color: #888; text-decoration: none; margin: 0 15px; font-size: 14px; }}
+
+        @media (max-width: 600px) {{
+            body {{ padding: 10px; }}
+            h1 {{ font-size: 1.2rem; }}
+            #output {{ font-size: 11px; padding: 8px; border-radius: 8px; }}
+            .controls button {{ height: 50px; font-size: 1.2rem; }}
+            textarea {{ border-radius: 8px; }}
+            button {{ border-radius: 8px; }}
+            .links a {{ display: inline-block; margin: 10px 10px; }}
+        }}
     </style>
 </head>
 <body>
     <h1>Marvin Remote</h1>
 
-    <div id="simple-mode" style="display: flex; flex-direction: column; align-items: center; width: 100%; flex: 1;">
+    <div id="simple-mode">
         <div id="output">Loading session...</div>
 
         <div class="controls">
@@ -40,29 +88,31 @@ HTML_TEMPLATE = """
             <button class="ctrl" onclick="sendKey('Down')">&darr;</button>
             <button class="ctrl" onclick="sendKey('Escape')">Esc</button>
             <button class="ctrl" onclick="sendKey('C-c')">^C</button>
-            <button class="ctrl" onclick="sendKey('Enter')" style="background: #5a5; width: auto;">Enter</button>
+            <button class="ctrl" onclick="sendKey('Enter')" style="background: #28a745; color: #fff; flex: 2;">Enter</button>
         </div>
 
         <form id="inputForm" onsubmit="sendCheck(event)">
             <input type="hidden" id="token" value="{token_value}">
-            <textarea id="cmd" placeholder="Message Marvin..." autofocus></textarea>
-            <button type="submit">Send</button>
+            <textarea id="cmd" placeholder="Message Marvin..." autofocus rows="1"></textarea>
+            <button type="submit" style="height: 44px;">Send</button>
         </form>
     </div>
 
-    <div id="terminal-mode" style="display: none; width: 100%; max-width: 1000px; flex: 1; border: 1px solid #333; border-radius: 8px; overflow: hidden; background: #000; position: relative;">
-        <div id="terminal-auth-hint" style="position: absolute; top: 0; left: 0; right: 0; background: rgba(220, 177, 88, 0.9); color: #000; padding: 10px; font-size: 13px; text-align: center; z-index: 10; font-weight: bold;">
-            🔒 Terminal Login: Use User: <code>marvin</code> and Password: <code>[Your Token]</code>
-            <button onclick="this.parentElement.style.display='none'" style="margin-left: 10px; padding: 2px 8px; font-size: 11px; background: #000; color: #fff; border-radius: 4px;">Dismiss</button>
+    <div id="terminal-mode">
+        <div id="terminal-auth-hint">
+            🔒 Login: <code>marvin</code> / <code>[Your Token]</code>
+            <button onclick="this.parentElement.style.display='none'" style="display:inline; margin-left: 8px; padding: 4px 8px; font-size: 10px; background: #000; color: #fff; border-radius: 4px;">Hide</button>
         </div>
         <iframe id="ttyd-frame" src="" style="width: 100%; height: 100%; border: none;"></iframe>
     </div>
 
     <div class="status" id="status"></div>
     <div class="links">
-        <button id="toggle-btn" class="ctrl" onclick="toggleMode()" style="background: #333; margin-bottom: 10px;">Switch to Interactive Terminal</button><br>
-        <a href="/onboard">Configure</a>
-        <a href="/memory">Memory</a>
+        <button id="toggle-btn" class="ctrl" onclick="toggleMode()" style="background: #333; margin: 0 auto 15px auto; width: 100%; max-width: 300px;">Switch to Interactive Terminal</button>
+        <div>
+            <a href="/onboard">Configure</a>
+            <a href="/memory">Memory Explorer</a>
+        </div>
     </div>
 
     <script>
@@ -76,43 +126,35 @@ HTML_TEMPLATE = """
             localStorage.setItem('marvin_token', urlToken);
         }}
 
-        // Ensure input field and buttons have access to token
         const getToken = () => {{
              const inVal = document.getElementById('token').value;
-             if (inVal) return inVal;
+             if (inVal && inVal !== "{token_value}") return inVal;
              return localStorage.getItem('marvin_token') || "";
         }};
 
         // Auto-Resize Textarea
         const tx = document.getElementById('cmd');
         tx.addEventListener("input", function() {{
-            this.style.height = 'auto';
-            this.style.height = (this.scrollHeight) + "px";
-            if (this.value === "") this.style.height = "50px";
+            this.style.height = '44px';
+            this.style.height = Math.min(this.scrollHeight, 150) + "px";
         }});
 
         // Polling Output
         const outputDiv = document.getElementById('output');
         const ansi_up = new AnsiUp();
-        ansi_up.use_classes = false;
-
         async function fetchOutput() {{
-            const simple = document.getElementById('simple-mode');
-            if (simple.style.display === 'none') return; // Don't poll in terminal mode
-
+            if (document.getElementById('simple-mode').style.display === 'none') return;
             try {{
                 const res = await fetch('/read');
                 if (res.ok) {{
                     const rawText = await res.text();
                     const isAtBottom = (outputDiv.scrollTop + outputDiv.clientHeight >= outputDiv.scrollHeight - 50);
-                    const html = ansi_up.ansi_to_html(rawText);
-                    outputDiv.innerHTML = html;
+                    outputDiv.innerHTML = ansi_up.ansi_to_html(rawText);
                     if (isAtBottom) outputDiv.scrollTop = outputDiv.scrollHeight;
                 }}
-            }} catch (e) {{}}
+            } catch (e) {{}}
         }}
 
-        // Mode Switching
         function toggleMode() {{
             const simple = document.getElementById('simple-mode');
             const terminal = document.getElementById('terminal-mode');
@@ -120,82 +162,66 @@ HTML_TEMPLATE = """
             const frame = document.getElementById('ttyd-frame');
 
             if (simple.style.display === 'none') {{
-                // Switch to Simple
                 simple.style.display = 'flex';
                 terminal.style.display = 'none';
                 toggle.textContent = "Switch to Interactive Terminal";
                 localStorage.setItem('marvin_view', 'simple');
-                frame.src = ""; // Unload terminal
+                frame.src = "";
             }} else {{
-                // Switch to Terminal
                 simple.style.display = 'none';
                 terminal.style.display = 'block';
                 toggle.textContent = "Switch to Simple View";
                 localStorage.setItem('marvin_view', 'terminal');
-                frame.src = ttydUrl; // Load terminal on demand
+                frame.src = ttydUrl;
             }}
         }}
 
-        // Initial State
         const savedView = localStorage.getItem('marvin_view');
-        if (savedView === 'terminal') {{
-           toggleMode(); // This will set the src
-        }}
+        if (savedView === 'terminal') toggleMode();
 
         setInterval(fetchOutput, 1000);
         fetchOutput();
 
-        // Generic Send Function
         async function postData(payload) {{
             const status = document.getElementById('status');
             status.textContent = "Sending...";
-
-            // Attach token
             payload.token = getToken();
-
             try {{
                 const res = await fetch('/inject', {{
                     method: 'POST',
                     headers: {{ 'Content-Type': 'application/json' }},
                     body: JSON.stringify(payload)
                 }});
-
                 if (res.ok) {{
                     status.textContent = "Sent!";
-                    setTimeout(() => status.textContent = "", 1000);
-                    setTimeout(fetchOutput, 200);
+                    setTimeout(() => status.textContent = "", 800);
+                    setTimeout(fetchOutput, 100);
                     return true;
                 }} else {{
                     const err = await res.json();
-                    status.textContent = "Error: " + (err.error || "Unknown");
+                    status.textContent = "Error: " + (err.error || "Denied");
                     return false;
                 }}
             }} catch (err) {{
-                status.textContent = "Connection failed";
+                status.textContent = "Offline";
                 return false;
             }}
         }}
 
-        // Send Text
         async function sendCheck(e) {{
             e.preventDefault();
             const cmd = document.getElementById('cmd');
             if (!cmd.value.trim()) return;
-
             if (await postData({{ text: cmd.value }})) {{
                 cmd.value = "";
-                cmd.style.height = "50px";
+                cmd.style.height = "44px";
             }}
         }}
 
-        // Send Special Key
-        async function sendKey(keyName) {{
-            await postData({{ key: keyName }});
-        }}
+        async function sendKey(keyName) {{ await postData({{ key: keyName }}); }}
 
-        // Enter to submit
         tx.addEventListener('keydown', function(e) {{
-            if (e.key === 'Enter' && !e.shiftKey) {{
+            if (e.key === 'Enter' && !e.shiftKey && window.innerWidth > 600) {{
                 e.preventDefault();
                 sendCheck(e);
             }}
@@ -210,72 +236,110 @@ ONBOARDING_HTML = """
 <html>
 <head>
     <title>Configure Marvin</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0">
     <style>
-        body {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: #1a1a1a; color: #fff; padding: 20px; display: flex; flex-direction: column; align-items: center; }}
-        h1 {{ color: #dcb158; margin-bottom: 20px; }}
-        form {{ width: 100%; max-width: 400px; }}
-        label {{ display: block; margin-top: 15px; margin-bottom: 5px; color: #ccc; }}
-        input[type="text"], textarea {{ width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #444; background: #333; color: #fff; font-size: 16px; box-sizing: border-box; }}
-        textarea {{ height: 100px; }}
-        button {{ margin-top: 25px; width: 100%; padding: 15px; border-radius: 8px; border: none; background: #dcb158; color: #000; font-weight: bold; font-size: 18px; cursor: pointer; transition: background 0.2s; }}
-        button:active {{ background: #b08d46; }}
-        .status {{ margin-top: 15px; font-size: 14px; height: 20px; text-align: center; color: #dcb158; }}
-        input[type="password"] {{ width: 100%; padding: 10px; margin-bottom: 10px; border-radius: 8px; border: 1px solid #444; background: #333; color: #fff; font-size: 16px; box-sizing: border-box; }}
+        :root {{ --primary: #dcb158; --bg: #1a1a1a; --surface: #333; }}
+        body {{
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: var(--bg); color: #fff; padding: 20px;
+            display: flex; flex-direction: column; align-items: center; margin: 0;
+        }}
+        h1 {{ color: var(--primary); margin-bottom: 25px; font-size: 1.5rem; }}
+        form {{ width: 100%; max-width: 450px; }}
+        label {{ display: block; margin-top: 18px; margin-bottom: 6px; color: #aaa; font-size: 14px; font-weight: 500; }}
+
+        input, textarea, select {{
+            width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #444;
+            background: var(--surface); color: #fff; font-size: 16px; box-sizing: border-box;
+        }}
+        textarea {{ height: 100px; resize: vertical; }}
+
+        .token-group {{ display: flex; gap: 8px; margin-bottom: 0; }}
+        .token-group input {{ flex: 1; }}
+        .token-group button {{
+            width: auto; margin: 0; padding: 0 15px; font-size: 13px;
+            background: #444; color: #fff; border-radius: 10px;
+        }}
+
+        .submit-btn {{
+            margin-top: 30px; width: 100%; padding: 15px; border-radius: 12px;
+            border: none; background: var(--primary); color: #000;
+            font-weight: 800; font-size: 16px; cursor: pointer;
+        }}
+
+        hr {{ width:100%; max-width:450px; border: 0; border-top: 1px solid #333; margin: 40px 0; }}
+
+        .system-controls {{
+            width: 100%; max-width: 450px; display: grid;
+            grid-template-columns: 1fr 1fr; gap: 10px;
+        }}
+        .system-controls button {{
+            padding: 12px; border-radius: 10px; border: none;
+            font-weight: 600; font-size: 14px; cursor: pointer;
+        }}
+        .full-width {{ grid-column: span 2; }}
+        .btn-restart {{ background: var(--primary); color: #000; }}
+        .btn-git {{ background: #444; color: #fff; }}
+        .btn-reboot {{ background: #a33; color: #fff; }}
+        .btn-shutdown {{ background: #800; color: #fff; }}
+
+        .status {{ margin-top: 20px; font-size: 14px; color: var(--primary); text-align: center; font-weight: 500; }}
+        .back-link {{ margin-top: 30px; font-size: 14px; color: #666; text-decoration: none; }}
+
+        @media (max-width: 500px) {{
+            .system-controls {{ grid-template-columns: 1fr; }}
+            .full-width {{ grid-column: span 1; }}
+        }}
     </style>
 </head>
 <body>
     <h1>Configure Marvin</h1>
     <form onsubmit="saveConfig(event)">
         <label>Access Token</label>
-        <div style="display: flex; gap: 5px; margin-bottom: 10px;">
-            <input type="password" id="token" placeholder="Token" value="{token_value}" style="flex: 1; margin: 0;">
-            <button type="button" onclick="toggleToken()" style="width: auto; margin: 0; padding: 5px 10px; font-size: 14px; background: #444; color: #fff;">Show</button>
-            <button type="button" onclick="copyToken()" style="width: auto; margin: 0; padding: 5px 10px; font-size: 14px; background: #444; color: #fff;">Copy</button>
+        <div class="token-group">
+            <input type="password" id="token" placeholder="Your Token" value="{token_value}">
+            <button type="button" onclick="toggleToken()">Show</button>
+            <button type="button" onclick="copyToken()">Copy</button>
         </div>
 
         <label>Your Name</label>
         <input type="text" id="name" placeholder="E.g. Danny">
 
         <label>Role</label>
-        <input type="text" id="role" placeholder="E.g. Maker">
+        <input type="text" id="role" placeholder="Designer, Developer...">
 
-        <label>Employer</label>
-        <input type="text" id="employer" placeholder="E.g. Self">
+        <label>Goals & Focus</label>
+        <textarea id="goals" placeholder="- Finish the Raspberry Pi project\n- Keep health first..."></textarea>
 
-        <label>Goals</label>
-        <textarea id="goals" placeholder="- Build cool things..."></textarea>
-
-        <label>Startup Model</label>
-        <select id="model" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #444; background: #333; color: #fff; font-size: 16px;">
-            <option value="haiku">Haiku (Faster/Cheaper)</option>
-            <option value="sonnet">Sonnet (Standard)</option>
-            <option value="opus">Opus (Powerful)</option>
+        <label>Default Model</label>
+        <select id="model">
+            <option value="haiku">Claude 3.5 Haiku (Fast)</option>
+            <option value="sonnet">Claude 3.5 Sonnet (Pro)</option>
+            <option value="opus">Claude 3 Opus (Strong)</option>
         </select>
 
-        <label>Permissions (Auto-Approve)</label>
-        <select id="permissions" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #444; background: #333; color: #fff; font-size: 16px;">
-            <option value="default">Ask for everything (Safer)</option>
-            <option value="auto">Auto-Approve All (Risky)</option>
+        <label>Automation Level</label>
+        <select id="permissions">
+            <option value="default">Ask for Confirmation (Safe)</option>
+            <option value="auto">Auto-Approve Everything (Fast)</option>
         </select>
 
-        <button type="submit">Save Configuration</button>
+        <button type="submit" class="submit-btn">Save Preferences</button>
     </form>
+
     <div class="status" id="status"></div>
 
-    <hr style="width:100%; max-width:400px; border: 0; border-top: 1px solid #444; margin: 30px 0;">
+    <hr>
 
-    <h2 style="color: #ccc; font-size: 1.2em;">System Controls</h2>
-    <div style="width: 100%; max-width: 400px; display: flex; flex-direction: column; gap: 10px;">
-        <button onclick="sendSystemAction('restart-marvin')" style="background: #dcb158; color: #000;">Restart Marvin Session</button>
-        <button onclick="sendSystemAction('git-pull')" style="background: #444; color: #fff;">Pull Latest Updates</button>
-        <div style="display: flex; gap: 10px;">
-            <button onclick="confirmAction('reboot')" style="background: #a33; color: #fff;">Reboot Pi</button>
-            <button onclick="confirmAction('shutdown')" style="background: #800; color: #fff;">Shutdown Pi</button>
-        </div>
+    <h2 style="color: #666; font-size: 1.1rem; margin-bottom: 15px;">Hardware & Session</h2>
+    <div class="system-controls">
+        <button class="btn-restart full-width" onclick="sendSystemAction('restart-marvin')">Restart Session</button>
+        <button class="btn-git full-width" onclick="sendSystemAction('git-pull')">Update Software (Git Pull)</button>
+        <button class="btn-reboot" onclick="confirmAction('reboot')">Reboot Pi</button>
+        <button class="btn-shutdown" onclick="confirmAction('shutdown')">Shutdown</button>
     </div>
 
-    <div style="margin-top:20px; font-size: 12px;"><a href="/" style="color: #666; text-decoration: none;">Back to Remote</a></div>
+    <a href="/" class="back-link">&larr; Back to Dashboard</a>
 
     <script>
         const storedToken = localStorage.getItem('marvin_token');
@@ -290,11 +354,9 @@ ONBOARDING_HTML = """
             const t = document.getElementById('token');
             try {{
                 await navigator.clipboard.writeText(t.value);
-                alert("Token copied to clipboard!");
+                alert("Copied!");
             }} catch (err) {{
-                t.select();
-                document.execCommand('copy');
-                alert("Token selected! Use Ctrl+C to copy.");
+                t.select(); document.execCommand('copy'); alert("Selected! Use Ctrl+C");
             }}
         }}
 
@@ -305,61 +367,44 @@ ONBOARDING_HTML = """
                 token: document.getElementById('token').value,
                 name: document.getElementById('name').value,
                 role: document.getElementById('role').value,
-                employer: document.getElementById('employer').value,
                 goals: document.getElementById('goals').value,
                 model: document.getElementById('model').value,
                 permissions: document.getElementById('permissions').value
             }};
-
-            status.textContent = "Saving...";
-
+            status.textContent = "Syncing...";
             try {{
                 const res = await fetch('/save-config', {{
                     method: 'POST',
                     headers: {{ 'Content-Type': 'application/json' }},
                     body: JSON.stringify(data)
                 }});
-
                 if (res.ok) {{
-                    status.textContent = "Saved! Marvin updated.";
+                    status.textContent = "Configuration Applied!";
                     localStorage.setItem('marvin_token', data.token);
                 }} else {{
                     const err = await res.json();
-                    status.textContent = "Error: " + (err.error || "Unknown");
+                    status.textContent = "Sync Failed: " + (err.error || "Bad Token");
                 }}
-            }} catch (err) {{
-                status.textContent = "Connection failed";
-            }}
+            }} catch (err) {{ status.textContent = "Server Unreachable"; }}
         }}
 
         async function confirmAction(action) {{
-            if (confirm("Are you sure you want to " + action + "?")) {{
-                await sendSystemAction(action);
-            }}
+            if (confirm("Execute system " + action + "?")) await sendSystemAction(action);
         }}
 
         async function sendSystemAction(action) {{
             const status = document.getElementById('status');
             const token = document.getElementById('token').value || localStorage.getItem('marvin_token');
-
-            status.textContent = "Processing " + action + "...";
-
+            status.textContent = "Requesting " + action + "...";
             try {{
                 const res = await fetch('/system-action', {{
                     method: 'POST',
                     headers: {{ 'Content-Type': 'application/json' }},
                     body: JSON.stringify({{ token: token, action: action }})
                 }});
-
                 const data = await res.json();
-                if (res.ok) {{
-                    status.textContent = "Success: " + (data.message || "Done");
-                }} else {{
-                    status.textContent = "Error: " + (data.error || "Unknown");
-                }}
-            }} catch (err) {{
-                status.textContent = "Connection failed";
-            }}
+                status.textContent = res.ok ? "Success" : "Error: " + data.error;
+            }} catch (err) {{ status.textContent = "Failed"; }}
         }}
     </script>
 </body>
@@ -371,41 +416,80 @@ MEMORY_HTML = """
 <html>
 <head>
     <title>Marvin Memory</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0">
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <style>
-        body {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: #121212; color: #ccc; margin: 0; display: flex; height: 100vh; overflow: hidden; }}
-        #sidebar {{ width: 250px; background: #1a1a1a; border-right: 1px solid #333; padding: 20px; box-sizing: border-box; display: flex; flex-direction: column; }}
-        #content {{ flex: 1; padding: 40px; overflow-y: auto; background: #121212; color: #ccc; }}
-        h1 {{ color: #dcb158; margin-top: 0; margin-bottom: 20px; font-size: 1.2em; }}
-        ul {{ list-style: none; padding: 0; }}
-        li {{ padding: 10px; cursor: pointer; border-radius: 4px; color: #888; transition: 0.2s; margin-bottom: 2px; }}
-        li:hover {{ background: #333; color: #fff; }}
-        li.active {{ background: #dcb158; color: #000; font-weight: bold; }}
-        a.back {{ color: #666; text-decoration: none; margin-top: auto; font-size: 0.9em; }}
-        /* Markdown Styles */
-        #markdown {{ max-width: 800px; margin: 0 auto; }}
-        #markdown h1, #markdown h2, #markdown h3 {{ color: #dcb158; }}
-        #markdown code {{ background: #333; padding: 2px 4px; border-radius: 3px; font-family: monospace; }}
-        #markdown pre {{ background: #222; padding: 15px; border-radius: 5px; overflow-x: auto; }}
-        #markdown p {{ line-height: 1.6; }}
-        #markdown a {{ color: #dcb158; }}
+        :root {{ --primary: #dcb158; --bg: #121212; --panel: #1a1a1a; }}
+        body {{
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: var(--bg); color: #ccc; margin: 0; display: flex; height: 100vh; overflow: hidden;
+        }}
+
+        #sidebar {{
+            width: 280px; background: var(--panel); border-right: 1px solid #333;
+            padding: 20px; box-sizing: border-box; display: flex; flex-direction: column;
+            transition: transform 0.3s ease;
+        }}
+
+        #content {{ flex: 1; padding: 30px; overflow-y: auto; background: var(--bg); position: relative; }}
+
+        h1 {{ color: var(--primary); margin: 0 0 20px 0; font-size: 1.3rem; }}
+        ul {{ list-style: none; padding: 0; margin: 0; }}
+        li {{
+            padding: 12px; cursor: pointer; border-radius: 8px; color: #888;
+            transition: 0.2s; margin-bottom: 4px; font-size: 14px;
+        }}
+        li:hover {{ background: #222; color: #fff; }}
+        li.active {{ background: var(--primary); color: #000; font-weight: 700; }}
+
+        #mobile-toggle {{
+            display: none; position: fixed; bottom: 20px; right: 20px;
+            width: 56px; height: 56px; border-radius: 28px; background: var(--primary);
+            color: #000; border: none; font-size: 24px; box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+            z-index: 100; align-items: center; justify-content: center;
+        }}
+
+        .back {{ color: #555; text-decoration: none; margin-top: auto; font-size: 13px; padding-top: 20px; }}
+
+        #markdown {{ max-width: 800px; margin: 0 auto; line-height: 1.6; }}
+        #markdown h1, #markdown h2 {{ color: var(--primary); border-bottom: 1px solid #333; padding-bottom: 8px; }}
+        #markdown code {{ background: #333; padding: 2px 6px; border-radius: 4px; font-family: monospace; font-size: 0.9em; }}
+        #markdown pre {{ background: #1a1a1a; padding: 15px; border-radius: 10px; overflow-x: auto; border: 1px solid #333; }}
+        #markdown a {{ color: var(--primary); }}
+        #markdown blockquote {{ border-left: 4px solid var(--primary); margin: 0; padding-left: 20px; color: #aaa; }}
+
+        @media (max-width: 768px) {{
+            #sidebar {{
+                position: fixed; top: 0; left: 0; bottom: 0; z-index: 80;
+                transform: translateX(-100%); width: 260px;
+            }}
+            #sidebar.open {{ transform: translateX(0); box-shadow: 10px 0 30px rgba(0,0,0,0.5); }}
+            #content {{ padding: 20px; padding-top: 60px; }}
+            #mobile-toggle {{ display: flex; }}
+            h1 {{ font-size: 1.1rem; }}
+        }}
     </style>
 </head>
 <body>
+    <button id="mobile-toggle" onclick="toggleSidebar()">📂</button>
+
     <div id="sidebar">
         <h1>Memory Access</h1>
         <ul id="fileList">Loading...</ul>
-        <a href="/" class="back">&larr; Back to Marvin</a>
+        <a href="/" class="back">&larr; Exit Explorer</a>
     </div>
+
     <div id="content">
-        <div id="markdown">Select a memory file to view...</div>
+        <div id="markdown">Select a file from the list to explore Marvin's persistent state.</div>
     </div>
 
     <script>
         const token = localStorage.getItem('marvin_token') || "";
         const fileList = document.getElementById('fileList');
         const markdown = document.getElementById('markdown');
+        const sidebar = document.getElementById('sidebar');
+
+        function toggleSidebar() {{ sidebar.classList.toggle('open'); }}
 
         async function loadFiles() {{
             try {{
@@ -415,27 +499,26 @@ MEMORY_HTML = """
                 files.forEach(f => {{
                     const li = document.createElement('li');
                     li.textContent = f;
-                    li.onclick = () => loadFile(f, li);
+                    li.onclick = () => {{
+                        loadFile(f, li);
+                        if (window.innerWidth <= 768) toggleSidebar();
+                    }};
                     fileList.appendChild(li);
                 }});
-            }} catch (e) {{
-                fileList.innerHTML = "Error loading list. Check console.";
-            }}
+            }} catch (e) {{ fileList.innerHTML = "List unavailable"; }}
         }}
 
         async function loadFile(filename, el) {{
             document.querySelectorAll('li').forEach(l => l.classList.remove('active'));
             el.classList.add('active');
-            markdown.innerHTML = "Loading...";
-
+            markdown.innerHTML = "<i>Reading...</i>";
             try {{
                 const res = await fetch('/api/memory/read?file=' + filename + '&token=' + token);
-                if (!res.ok) throw new Error("Failed to load");
+                if (!res.ok) throw new Error();
                 const text = await res.text();
                 markdown.innerHTML = marked.parse(text);
-            }} catch (e) {{
-                markdown.innerHTML = "Error loading file content.";
-            }}
+                document.getElementById('content').scrollTop = 0;
+            }} catch (e) {{ markdown.innerHTML = "Error loading content."; }}
         }}
 
         loadFiles();
