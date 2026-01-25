@@ -34,6 +34,7 @@ HTML_TEMPLATE = """
         <button type="submit">Send</button>
     </form>
     <div class="status" id="status"></div>
+    <div style="margin-top:20px; font-size: 12px;"><a href="/onboard" style="color: #666; text-decoration: none;">Configure Marvin</a></div>
 
     <script>
         // Pre-fill token from URL param if present
@@ -94,8 +95,99 @@ HTML_TEMPLATE = """
 </html>
 """
 
+ONBOARDING_HTML = """
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Configure Marvin</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: #1a1a1a; color: #fff; padding: 20px; display: flex; flex-direction: column; align-items: center; }
+        h1 { color: #dcb158; margin-bottom: 20px; }
+        form { width: 100%; max-width: 400px; }
+        label { display: block; margin-top: 15px; margin-bottom: 5px; color: #ccc; }
+        input[type="text"], textarea { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #444; background: #333; color: #fff; font-size: 16px; box-sizing: border-box; }
+        textarea { height: 100px; }
+        button { margin-top: 25px; width: 100%; padding: 15px; border-radius: 8px; border: none; background: #dcb158; color: #000; font-weight: bold; font-size: 18px; cursor: pointer; transition: background 0.2s; }
+        button:active { background: #b08d46; }
+        .status { margin-top: 15px; font-size: 14px; height: 20px; text-align: center; color: #dcb158; }
+        input[type="password"] { width: 100%; padding: 10px; margin-bottom: 10px; border-radius: 8px; border: 1px solid #444; background: #333; color: #fff; font-size: 16px; box-sizing: border-box; }
+    </style>
+</head>
+<body>
+    <h1>Configure Marvin</h1>
+    <form onsubmit="saveConfig(event)">
+        <label>Access Token</label>
+        <input type="password" id="token" placeholder="Token" value="{token_value}">
+
+        <label>Your Name</label>
+        <input type="text" id="name" placeholder="E.g. Danny">
+
+        <label>Role</label>
+        <input type="text" id="role" placeholder="E.g. Maker">
+
+        <label>Employer</label>
+        <input type="text" id="employer" placeholder="E.g. Self">
+
+        <label>Goals</label>
+        <textarea id="goals" placeholder="- Build cool things..."></textarea>
+
+        <button type="submit">Save Configuration</button>
+    </form>
+    <div class="status" id="status"></div>
+    <div style="margin-top:20px; font-size: 12px;"><a href="/" style="color: #666; text-decoration: none;">Back to Remote</a></div>
+
+    <script>
+        // Load token
+        const storedToken = localStorage.getItem('marvin_token');
+        if (storedToken) document.getElementById('token').value = storedToken;
+
+        async function saveConfig(e) {{
+            e.preventDefault();
+            const status = document.getElementById('status');
+            const data = {{
+                token: document.getElementById('token').value,
+                name: document.getElementById('name').value,
+                role: document.getElementById('role').value,
+                employer: document.getElementById('employer').value,
+                goals: document.getElementById('goals').value
+            }};
+
+            status.textContent = "Saving...";
+
+            try {{
+                const res = await fetch('/save-config', {{
+                    method: 'POST',
+                    headers: {{ 'Content-Type': 'application/json' }},
+                    body: JSON.stringify(data)
+                }});
+
+                if (res.ok) {{
+                    status.textContent = "Saved! Marvin updated.";
+                    localStorage.setItem('marvin_token', data.token);
+                }} else {{
+                    const err = await res.json();
+                    status.textContent = "Error: " + (err.error || "Unknown");
+                }}
+            }} catch (err) {{
+                status.textContent = "Connection failed";
+            }}
+        }}
+    </script>
+</body>
+</html>
+"""
+
 class InputHandler(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
+        if self.path == '/onboard':
+             self.send_response(200)
+             self.send_header('Content-type', 'text/html')
+             self.end_headers()
+             # Render with empty token (js handles retrieval)
+             self.wfile.write(ONBOARDING_HTML.format(token_value="").encode('utf-8'))
+             return
+
         if self.path.startswith("/") and not self.path.startswith("/api"):
             # Serve the UI
             self.send_response(200)
@@ -115,6 +207,50 @@ class InputHandler(http.server.BaseHTTPRequestHandler):
             self.end_headers()
 
     def do_POST(self):
+        if self.path == '/save-config':
+            content_length = int(self.headers['Content-Length'])
+            post_data = self.rfile.read(content_length)
+            try:
+                data = json.loads(post_data)
+
+                # Check Auth
+                client_token = data.get('token', '')
+                if client_token != AUTH_TOKEN:
+                    self.send_response(403)
+                    self.end_headers()
+                    self.wfile.write(json.dumps({"error": "Invalid Token"}).encode('utf-8'))
+                    return
+
+                # Save config logic
+                # Path relative to script: ../../state
+                # But safer to assume we are running from inside .marvin/
+                # Let's find relative path
+                script_dir = os.path.dirname(os.path.abspath(__file__))
+                state_dir = os.path.abspath(os.path.join(script_dir, "../../state"))
+
+                if not os.path.exists(state_dir):
+                     os.makedirs(state_dir, exist_ok=True)
+
+                # Save user.json
+                with open(os.path.join(state_dir, "user.json"), "w") as f:
+                    json.dump(data, f, indent=2)
+
+                # Update goals.md if goals provided
+                if 'goals' in data:
+                     with open(os.path.join(state_dir, "goals.md"), "w") as f:
+                          f.write(f"# Goals\n\nUpdated via Web UI\n\n## Current Goals\n\n{data['goals']}\n")
+
+                self.send_response(200)
+                self.send_header('Content-type', 'application/json')
+                self.end_headers()
+                self.wfile.write(json.dumps({"status": "saved"}).encode('utf-8'))
+
+            except Exception as e:
+                self.send_response(500)
+                self.end_headers()
+                self.wfile.write(json.dumps({"error": str(e)}).encode('utf-8'))
+            return
+
         if self.path == '/inject':
             content_length = int(self.headers['Content-Length'])
             post_data = self.rfile.read(content_length)

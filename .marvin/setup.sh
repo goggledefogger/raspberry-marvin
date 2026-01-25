@@ -186,68 +186,14 @@ print_color "$GREEN" "Workspace: $WORKSPACE_DIR"
 
 print_header "Phase 3: About You"
 
-# Name
-echo "What's your name?"
-# Name
-echo "What's your name?"
-if [[ -n "$MARVIN_USER_NAME" ]]; then
-    USER_NAME="$MARVIN_USER_NAME"
-    echo "$USER_NAME"
-else
-    read -p "> " USER_NAME
-fi
-if [[ -z "$USER_NAME" ]]; then
-    print_color "$RED" "Name is required."
-    exit 1
-fi
+# Defaults (Configuration happens via Web UI now)
+USER_NAME="${MARVIN_USER_NAME:-User}"
+USER_ROLE="${MARVIN_USER_ROLE:-Maker}"
+USER_EMPLOYER="${MARVIN_USER_EMPLOYER:-Self}"
+GOALS="${MARVIN_GOALS:-- Make progress on personal and professional goals\n- Build good habits\n- Stay organized}"
 
-# Role
-echo ""
-echo "What's your role/job title? (e.g., Software Engineer, Product Manager, Designer)"
-# Role
-echo ""
-echo "What's your role/job title? (e.g., Software Engineer, Product Manager, Designer)"
-if [[ -n "$MARVIN_USER_ROLE" ]]; then
-    USER_ROLE="$MARVIN_USER_ROLE"
-    echo "$USER_ROLE"
-else
-    read -p "> " USER_ROLE
-fi
-if [[ -z "$USER_ROLE" ]]; then
-    USER_ROLE="Professional"
-fi
+print_color "$GREEN" "Using default user profile (configure at http://<pi-ip>:5000/onboard)"
 
-# Employer (optional)
-echo ""
-echo "Who do you work for? (optional, press Enter to skip)"
-# Employer (optional)
-echo ""
-echo "Who do you work for? (optional, press Enter to skip)"
-if [[ -n "$MARVIN_USER_EMPLOYER" ]]; then
-    USER_EMPLOYER="$MARVIN_USER_EMPLOYER"
-    echo "$USER_EMPLOYER"
-else
-    read -p "> " USER_EMPLOYER
-fi
-
-# Goals
-echo ""
-echo "What are your main goals this year? (Write as much as you want, press Enter twice when done)"
-echo "Examples: Ship 2 side projects, get promoted, run a marathon, write more"
-echo "Examples: Ship 2 side projects, get promoted, run a marathon, write more"
-GOALS=""
-if [[ -n "$MARVIN_GOALS" ]]; then
-    GOALS="$MARVIN_GOALS"
-    echo "$GOALS"
-else
-    while IFS= read -r line; do
-        [[ -z "$line" ]] && break
-        GOALS="${GOALS}${line}\n"
-    done
-fi
-
-if [[ -z "$GOALS" ]]; then
-    GOALS="- Make progress on personal and professional goals\n- Build good habits\n- Stay organized"
 fi
 
 # Personality
@@ -600,8 +546,12 @@ print_header "Phase 7: Git Setup"
 if [[ ! -d "$WORKSPACE_DIR/.git" ]]; then
     cd "$WORKSPACE_DIR"
     git init
+    # Configure default identity to avoid prompts/errors
+    git config user.email "marvin@local"
+    git config user.name "Marvin"
     git add .
     git commit -m "Initial MARVIN setup
+
 
 Co-Authored-By: Claude <noreply@anthropic.com>"
     print_color "$GREEN" "Git repository initialized"
