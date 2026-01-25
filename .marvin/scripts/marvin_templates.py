@@ -170,7 +170,7 @@ HTML_TEMPLATE = """
                 frame.src = "";
             } else {
                 simple.style.display = 'none';
-                terminal.style.display = 'block';
+                terminal.style.display = 'flex';
                 toggle.textContent = "Switch to Simple View";
                 localStorage.setItem('marvin_view', 'terminal');
                 frame.src = ttydUrl;
