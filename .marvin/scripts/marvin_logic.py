@@ -66,6 +66,8 @@ def ensure_tmux_session():
 
         subprocess.check_call(['tmux', 'send-keys', '-t', TMUX_SESSION, '-l', '--', init_cmd])
         subprocess.check_call(['tmux', 'send-keys', '-t', TMUX_SESSION, 'Enter'])
+        # Enable mouse mode for scrolling support
+        subprocess.run(['tmux', 'set', '-g', 'mouse', 'on'], check=False)
 
 def ensure_ttyd(auth_token):
     """Ensure ttyd is installed and running."""
