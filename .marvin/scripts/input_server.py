@@ -745,10 +745,21 @@ def ensure_tmux_session():
 
         prompt = f"Hello! You are Marvin, an AI assistant on a Raspberry Pi. Check the current directory for context. Act alive and ready to help. Greet {user_name}."
 
+        # Inject persistent persona via system prompt
+        system_prompt = (
+            "You are Marvin, an AI Chief of Staff running on a Raspberry Pi. "
+            "You are proactive, organized, and helpful. "
+            "You manage appointments, read notifications, and help the user stay on track. "
+            f"The user is {user_name}. "
+            "Always act as Marvin, thinking step-by-step to be helpful."
+        )
+        # Escape for shell (basic)
+        system_prompt_flag = f'--append-system-prompt "{system_prompt}"'
+
         # Escape quotes for shell safety if needed, though simple strings are usually fine
         # We use a slight delay to ensure session is ready
-        # cd ~/marvin && claude {flags} "PROMPT"
-        init_cmd = f'cd ~/marvin && claude {model_flag} {perm_flag} "{prompt}"'
+        # cd ~/marvin && claude {flags} --append-system-prompt "..." "PROMPT"
+        init_cmd = f'cd ~/marvin && claude {model_flag} {perm_flag} {system_prompt_flag} "{prompt}"'
 
         subprocess.check_call(['tmux', 'send-keys', '-t', TMUX_SESSION, init_cmd, 'Enter'])
         print("Started Marvin in tmux session.")
