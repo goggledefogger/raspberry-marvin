@@ -28,7 +28,7 @@ echo "Installing Claude Code..."
 sudo npm install -g @anthropic-ai/claude-code
 
 # 3. Clone Repository
-TARGET_DIR="$HOME/marvin-template"
+TARGET_DIR="$HOME/marvin"
 REPO_URL="${REPO_URL:-https://github.com/goggledefogger/raspberry-marvin.git}"
 
 if [ -d "$TARGET_DIR" ]; then
@@ -63,7 +63,7 @@ echo "Setting up Systemd Service..."
 SERVICE_FILE="/etc/systemd/system/marvin-input.service"
 CURRENT_USER="${USER}"
 USER_HOME="${HOME}"
-REPO_DIR="${USER_HOME}/marvin-template"
+REPO_DIR="${USER_HOME}/marvin"
 UV_BIN="${USER_HOME}/.local/bin/uv"
 
 # Verify uv exists (it should, we just installed it)

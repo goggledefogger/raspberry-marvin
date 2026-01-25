@@ -31,9 +31,9 @@ if tmux has-session -t marvin-session 2>/dev/null; then
 fi
 
 # 4. Remove Repository
-if [ -d "$HOME/marvin-template" ]; then
-    echo "Removing marvin-template directory..."
-    rm -rf "$HOME/marvin-template"
+if [ -d "$HOME/marvin" ]; then
+    echo "Removing marvin directory..."
+    rm -rf "$HOME/marvin"
 fi
 
 # 5. Remove State (if outside repo)

@@ -52,8 +52,8 @@ runcmd:
   # 2. Install Claude Code globally
   - npm install -g @anthropic-ai/claude-code
 
-  # 3. Clone Marvin Template
-  - sudo -u marvin git clone https://github.com/goggledefogger/raspberry-marvin.git /home/marvin/marvin-template
+  # 3. Clone Marvin Repo
+  - sudo -u marvin git clone https://github.com/goggledefogger/raspberry-marvin.git /home/marvin/marvin
 
   # 4. Run Setup Non-Interactively
   - |
@@ -78,9 +78,9 @@ runcmd:
     [Service]
     Type=simple
     User=marvin
-    WorkingDirectory=/home/marvin/marvin-template
+    WorkingDirectory=/home/marvin/marvin
     Environment="PATH=/home/marvin/.local/bin:/usr/local/bin:/usr/bin:/bin"
-    ExecStart=/home/marvin/.local/bin/uv run /home/marvin/marvin-template/.marvin/scripts/input_server.py
+    ExecStart=/home/marvin/.local/bin/uv run /home/marvin/marvin/.marvin/scripts/input_server.py
     Restart=always
     RestartSec=10
 

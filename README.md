@@ -12,14 +12,14 @@ Click the green "Code" button above, then "Download ZIP". Unzip it somewhere on 
 
 Or if you use git:
 ```
-git clone https://github.com/SterlingChin/marvin-template.git marvin-template
+git clone https://github.com/SterlingChin/marvin-template.git marvin
 ```
 
 ### 2. Open in Claude Code
 
 Open Claude Code and navigate to the folder you downloaded:
 ```
-cd marvin-template
+cd marvin
 claude
 ```
 
@@ -39,25 +39,18 @@ That's it! MARVIN handles the rest.
 
 ---
 
-## How It Works
-
-MARVIN creates a **personal workspace** separate from this template:
+MARVIN lives in the **marvin** folder:
 
 ```
-~/marvin/                    <- Your workspace (your data lives here)
+~/marvin/                   <- Your everything (code + data)
 ├── CLAUDE.md               # Your profile and preferences
-├── state/                  # Your goals and priorities
-├── sessions/               # Your daily session logs
-└── ...
-
-~/Downloads/marvin-template/ <- Template (keep this for updates!)
-├── .marvin/                # Setup scripts and integrations
+├── state/                  # Your goals and priorities (not in git)
+├── sessions/               # Your daily session logs (not in git)
+├── .marvin/                # Internal scripts
 └── ...
 ```
 
-**Your workspace** is where all your personal data lives. It's yours to customize.
-
-**The template** is where you get updates from. When new features are added, run `/sync` to pull them in.
+Your personal data (`state/`, `sessions/`, etc.) is automatically ignored by Git, so you can update MARVIN safely without ever sharing your private info.
 
 ---
 
@@ -120,10 +113,6 @@ MARVIN saves everything for next time.
 
 When new features are added to MARVIN:
 
-1. Update your template folder (git pull or re-download)
-2. Open your workspace in Claude Code
-3. Run `/sync`
-
 Your personal data is never overwritten. Only new commands and skills are added.
 
 ---
@@ -132,10 +121,10 @@ Your personal data is never overwritten. Only new commands and skills are added.
 
 If you were using MARVIN before the workspace separation update, run the migration script to move to the new architecture without losing any data.
 
-### 1. Get the Latest Template
+### 1. Get the Latest Code
 
 ```
-git clone https://github.com/SterlingChin/marvin-template.git marvin-template
+git clone https://github.com/SterlingChin/marvin-template.git marvin
 ```
 
 Or if you already have it cloned, run `git pull` to get the latest.
@@ -143,7 +132,7 @@ Or if you already have it cloned, run `git pull` to get the latest.
 ### 2. Run the Migration Script
 
 ```
-cd marvin-template
+cd marvin
 ./.marvin/migrate.sh
 ```
 

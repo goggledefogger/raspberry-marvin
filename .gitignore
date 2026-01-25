@@ -32,6 +32,13 @@ Thumbs.db
 *.db
 *.sqlite
 
+# Marvin Workspace Data
+state/
+sessions/
+reports/
+content/
+.marvin-source
+
 # Keep these tracked
 !.gitkeep
 rpi-setup/generated/
