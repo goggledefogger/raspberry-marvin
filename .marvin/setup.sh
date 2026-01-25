@@ -127,7 +127,11 @@ echo "When you press Enter, we will run 'claude login'."
 echo "- If a browser opens: Log in normally."
 echo "- If a URL appears: Open it on another device to authorize this Pi."
 echo ""
-read -p "Press Enter to start authentication..."
+if [[ -n "$MARVIN_HEADLESS" ]]; then
+    print_color "$YELLOW" "Headless mode: Starting authentication immediately..."
+else
+    read -p "Press Enter to start authentication..."
+fi
 
 claude login
 
