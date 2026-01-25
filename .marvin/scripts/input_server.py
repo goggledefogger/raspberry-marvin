@@ -48,12 +48,14 @@ class InputHandler(http.server.BaseHTTPRequestHandler):
 
         # UI: Memory Page
         if self.path == '/memory':
-            self.send_html(MEMORY_HTML)
+            # We don't need to substitute anything in MEMORY_HTML yet,
+            # but using substitute({}) for consistency if we add variables later.
+            self.send_html(MEMORY_HTML.safe_substitute())
             return
 
         # UI: Onboarding Page
         if self.path == '/onboard':
-            self.send_html(ONBOARDING_HTML.format(token_value=AUTH_TOKEN))
+            self.send_html(ONBOARDING_HTML.substitute(token_value=AUTH_TOKEN))
             return
 
         # API: Read Terminal
@@ -70,7 +72,7 @@ class InputHandler(http.server.BaseHTTPRequestHandler):
             query = urllib.parse.urlparse(self.path).query
             params = urllib.parse.parse_qs(query)
             token_val = params.get('token', [""])[0]
-            self.send_html(HTML_TEMPLATE.format(
+            self.send_html(HTML_TEMPLATE.substitute(
                 token_value=token_val,
                 ttyd_port=TTYD_PORT
             ))

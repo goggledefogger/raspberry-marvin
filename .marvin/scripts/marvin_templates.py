@@ -1,4 +1,6 @@
-HTML_TEMPLATE = """
+from string import Template
+
+HTML_TEMPLATE = Template("""
 <!DOCTYPE html>
 <html>
 <head>
@@ -6,75 +8,75 @@ HTML_TEMPLATE = """
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0">
     <script src="https://cdn.jsdelivr.net/npm/ansi_up@5.1.0/ansi_up.min.js"></script>
     <style>
-        :root {{ --primary: #dcb158; --bg: #121212; --surface: #1e1e1e; --text: #fff; --text-dim: #ccc; }}
-        body {{
+        :root { --primary: #dcb158; --bg: #121212; --surface: #1e1e1e; --text: #fff; --text-dim: #ccc; }
+        body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
             background: var(--bg); color: var(--text); padding: 15px;
             display: flex; flex-direction: column; align-items: center;
             height: 100vh; height: -webkit-fill-available; box-sizing: border-box; margin: 0;
-        }}
-        h1 {{ color: var(--primary); margin: 0 0 15px 0; font-size: 1.5rem; }}
+        }
+        h1 { color: var(--primary); margin: 0 0 15px 0; font-size: 1.5rem; }
 
-        #simple-mode {{ display: flex; flex-direction: column; align-items: center; width: 100%; flex: 1; min-height: 0; }}
+        #simple-mode { display: flex; flex-direction: column; align-items: center; width: 100%; flex: 1; min-height: 0; }
 
-        #output {{
+        #output {
             flex: 1; width: 100%; max-width: 800px;
             background: var(--surface); border: 1px solid #333; border-radius: 12px;
             padding: 12px; overflow-y: auto; overflow-x: auto;
             white-space: pre; font-family: "Menlo", "Monaco", "Courier New", monospace;
             font-size: 12px; margin-bottom: 15px; box-sizing: border-box;
             line-height: 1.4; color: var(--text-dim);
-        }}
+        }
 
-        .controls {{
+        .controls {
             width: 100%; max-width: 800px; display: flex; flex-wrap: wrap;
             gap: 8px; margin-bottom: 15px; justify-content: center;
-        }}
-        .controls button {{ flex: 1; min-width: 60px; height: 44px; padding: 0; }}
+        }
+        .controls button { flex: 1; min-width: 60px; height: 44px; padding: 0; }
 
-        form {{ width: 100%; max-width: 800px; display: flex; gap: 10px; align-items: flex-end; }}
-        textarea {{
+        form { width: 100%; max-width: 800px; display: flex; gap: 10px; align-items: flex-end; }
+        textarea {
             flex: 1; min-height: 44px; max-height: 150px; padding: 12px;
             border-radius: 12px; border: 1px solid #444; background: #333;
             color: #fff; font-size: 16px; box-sizing: border-box; resize: none;
             line-height: 1.4;
-        }}
+        }
 
-        button {{
+        button {
             border-radius: 12px; border: none; background: var(--primary);
             color: #000; font-weight: bold; font-size: 14px; cursor: pointer;
             transition: opacity 0.2s, transform 0.1s; padding: 10px 20px;
             display: flex; align-items: center; justify-content: center;
-        }}
-        button.ctrl {{ background: #444; color: #fff; }}
-        button:active {{ transform: scale(0.98); opacity: 0.8; }}
+        }
+        button.ctrl { background: #444; color: #fff; }
+        button:active { transform: scale(0.98); opacity: 0.8; }
 
-        #terminal-mode {{
+        #terminal-mode {
             display: none; width: 100%; max-width: 1000px; flex: 1;
             border: 1px solid #333; border-radius: 12px; overflow: hidden;
             background: #000; position: relative;
-        }}
+        }
 
-        #terminal-auth-hint {{
+        #terminal-auth-hint {
             position: absolute; top: 0; left: 0; right: 0;
             background: rgba(220, 177, 88, 0.95); color: #000;
             padding: 10px; font-size: 12px; text-align: center;
             z-index: 10; font-weight: bold; backdrop-filter: blur(4px);
-        }}
+        }
 
-        .status {{ margin-top: 5px; font-size: 12px; opacity: 0.8; height: 15px; text-align: center; }}
-        .links {{ margin-top: 10px; text-align: center; width: 100%; }}
-        .links a {{ color: #888; text-decoration: none; margin: 0 15px; font-size: 14px; }}
+        .status { margin-top: 5px; font-size: 12px; opacity: 0.8; height: 15px; text-align: center; }
+        .links { margin-top: 10px; text-align: center; width: 100%; }
+        .links a { color: #888; text-decoration: none; margin: 0 15px; font-size: 14px; }
 
-        @media (max-width: 600px) {{
-            body {{ padding: 10px; }}
-            h1 {{ font-size: 1.2rem; }}
-            #output {{ font-size: 11px; padding: 8px; border-radius: 8px; }}
-            .controls button {{ height: 50px; font-size: 1.2rem; }}
-            textarea {{ border-radius: 8px; }}
-            button {{ border-radius: 8px; }}
-            .links a {{ display: inline-block; margin: 10px 10px; }}
-        }}
+        @media (max-width: 600px) {
+            body { padding: 10px; }
+            h1 { font-size: 1.2rem; }
+            #output { font-size: 11px; padding: 8px; border-radius: 8px; }
+            .controls button { height: 50px; font-size: 1.2rem; }
+            textarea { border-radius: 8px; }
+            button { border-radius: 8px; }
+            .links a { display: inline-block; margin: 10px 10px; }
+        }
     </style>
 </head>
 <body>
@@ -92,7 +94,7 @@ HTML_TEMPLATE = """
         </div>
 
         <form id="inputForm" onsubmit="sendCheck(event)">
-            <input type="hidden" id="token" value="{token_value}">
+            <input type="hidden" id="token" value="${token_value}">
             <textarea id="cmd" placeholder="Message Marvin..." autofocus rows="1"></textarea>
             <button type="submit" style="height: 44px;">Send</button>
         </form>
@@ -116,65 +118,66 @@ HTML_TEMPLATE = """
     </div>
 
     <script>
-        const ttydUrl = "http://" + window.location.hostname + ":" + {ttyd_port};
+        const ttydUrl = "http://" + window.location.hostname + ":" + "${ttyd_port}";
 
         // Token Logic
         const urlParams = new URLSearchParams(window.location.search);
         const urlToken = urlParams.get('token');
-        if (urlToken) {{
-            window.history.replaceState({{}}, document.title, "/");
+        if (urlToken) {
+            window.history.replaceState({}, document.title, "/");
             localStorage.setItem('marvin_token', urlToken);
-        }}
+        }
 
-        const getToken = () => {{
+        const getToken = () => {
              const inVal = document.getElementById('token').value;
-             if (inVal && inVal !== "{token_value}") return inVal;
+             // Check if it's the raw template placeholder (though safety substitute should handle it)
+             if (inVal && inVal !== "$"+"token_value") return inVal;
              return localStorage.getItem('marvin_token') || "";
-        }};
+        };
 
         // Auto-Resize Textarea
         const tx = document.getElementById('cmd');
-        tx.addEventListener("input", function() {{
+        tx.addEventListener("input", function() {
             this.style.height = '44px';
             this.style.height = Math.min(this.scrollHeight, 150) + "px";
-        }});
+        });
 
         // Polling Output
         const outputDiv = document.getElementById('output');
         const ansi_up = new AnsiUp();
-        async function fetchOutput() {{
+        async function fetchOutput() {
             if (document.getElementById('simple-mode').style.display === 'none') return;
-            try {{
+            try {
                 const res = await fetch('/read');
-                if (res.ok) {{
+                if (res.ok) {
                     const rawText = await res.text();
                     const isAtBottom = (outputDiv.scrollTop + outputDiv.clientHeight >= outputDiv.scrollHeight - 50);
                     outputDiv.innerHTML = ansi_up.ansi_to_html(rawText);
                     if (isAtBottom) outputDiv.scrollTop = outputDiv.scrollHeight;
-                }}
-            } catch (e) {{}}
-        }}
+                }
+            } catch (e) {}
+        }
 
-        function toggleMode() {{
+        function toggleMode() {
             const simple = document.getElementById('simple-mode');
             const terminal = document.getElementById('terminal-mode');
             const toggle = document.getElementById('toggle-btn');
             const frame = document.getElementById('ttyd-frame');
 
-            if (simple.style.display === 'none') {{
+            if (simple.style.display === 'none') {
                 simple.style.display = 'flex';
                 terminal.style.display = 'none';
                 toggle.textContent = "Switch to Interactive Terminal";
                 localStorage.setItem('marvin_view', 'simple');
                 frame.src = "";
-            }} else {{
+            } else {
                 simple.style.display = 'none';
                 terminal.style.display = 'block';
                 toggle.textContent = "Switch to Simple View";
                 localStorage.setItem('marvin_view', 'terminal');
                 frame.src = ttydUrl;
-            }}
-        }}
+            }
+        }
 
         const savedView = localStorage.getItem('marvin_view');
         if (savedView === 'terminal') toggleMode();
@@ -182,114 +185,114 @@ HTML_TEMPLATE = """
         setInterval(fetchOutput, 1000);
         fetchOutput();
 
-        async function postData(payload) {{
+        async function postData(payload) {
             const status = document.getElementById('status');
             status.textContent = "Sending...";
             payload.token = getToken();
-            try {{
-                const res = await fetch('/inject', {{
+            try {
+                const res = await fetch('/inject', {
                     method: 'POST',
-                    headers: {{ 'Content-Type': 'application/json' }},
+                    headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(payload)
-                }});
-                if (res.ok) {{
+                });
+                if (res.ok) {
                     status.textContent = "Sent!";
                     setTimeout(() => status.textContent = "", 800);
                     setTimeout(fetchOutput, 100);
                     return true;
-                }} else {{
+                } else {
                     const err = await res.json();
                     status.textContent = "Error: " + (err.error || "Denied");
                     return false;
-                }}
-            }} catch (err) {{
+                }
+            } catch (err) {
                 status.textContent = "Offline";
                 return false;
-            }}
-        }}
+            }
+        }
 
-        async function sendCheck(e) {{
+        async function sendCheck(e) {
             e.preventDefault();
             const cmd = document.getElementById('cmd');
             if (!cmd.value.trim()) return;
-            if (await postData({{ text: cmd.value }})) {{
+            if (await postData({ text: cmd.value })) {
                 cmd.value = "";
                 cmd.style.height = "44px";
-            }}
-        }}
+            }
+        }
 
-        async function sendKey(keyName) {{ await postData({{ key: keyName }}); }}
+        async function sendKey(keyName) { await postData({ key: keyName }); }
 
-        tx.addEventListener('keydown', function(e) {{
-            if (e.key === 'Enter' && !e.shiftKey && window.innerWidth > 600) {{
+        tx.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey && window.innerWidth > 600) {
                 e.preventDefault();
                 sendCheck(e);
-            }}
-        }});
+            }
+        });
     </script>
 </body>
 </html>
-"""
+""")
 
-ONBOARDING_HTML = """
+ONBOARDING_HTML = Template("""
 <!DOCTYPE html>
 <html>
 <head>
     <title>Configure Marvin</title>
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0">
     <style>
-        :root {{ --primary: #dcb158; --bg: #1a1a1a; --surface: #333; }}
-        body {{
+        :root { --primary: #dcb158; --bg: #1a1a1a; --surface: #333; }
+        body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             background: var(--bg); color: #fff; padding: 20px;
             display: flex; flex-direction: column; align-items: center; margin: 0;
-        }}
-        h1 {{ color: var(--primary); margin-bottom: 25px; font-size: 1.5rem; }}
-        form {{ width: 100%; max-width: 450px; }}
-        label {{ display: block; margin-top: 18px; margin-bottom: 6px; color: #aaa; font-size: 14px; font-weight: 500; }}
+        }
+        h1 { color: var(--primary); margin-bottom: 25px; font-size: 1.5rem; }
+        form { width: 100%; max-width: 450px; }
+        label { display: block; margin-top: 18px; margin-bottom: 6px; color: #aaa; font-size: 14px; font-weight: 500; }
 
-        input, textarea, select {{
+        input, textarea, select {
             width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #444;
             background: var(--surface); color: #fff; font-size: 16px; box-sizing: border-box;
-        }}
-        textarea {{ height: 100px; resize: vertical; }}
+        }
+        textarea { height: 100px; resize: vertical; }
 
-        .token-group {{ display: flex; gap: 8px; margin-bottom: 0; }}
-        .token-group input {{ flex: 1; }}
-        .token-group button {{
+        .token-group { display: flex; gap: 8px; margin-bottom: 0; }
+        .token-group input { flex: 1; }
+        .token-group button {
             width: auto; margin: 0; padding: 0 15px; font-size: 13px;
             background: #444; color: #fff; border-radius: 10px;
-        }}
+        }
 
-        .submit-btn {{
+        .submit-btn {
             margin-top: 30px; width: 100%; padding: 15px; border-radius: 12px;
             border: none; background: var(--primary); color: #000;
             font-weight: 800; font-size: 16px; cursor: pointer;
-        }}
+        }
 
-        hr {{ width:100%; max-width:450px; border: 0; border-top: 1px solid #333; margin: 40px 0; }}
+        hr { width:100%; max-width:450px; border: 0; border-top: 1px solid #333; margin: 40px 0; }
 
-        .system-controls {{
+        .system-controls {
             width: 100%; max-width: 450px; display: grid;
             grid-template-columns: 1fr 1fr; gap: 10px;
-        }}
-        .system-controls button {{
+        }
+        .system-controls button {
             padding: 12px; border-radius: 10px; border: none;
             font-weight: 600; font-size: 14px; cursor: pointer;
-        }}
-        .full-width {{ grid-column: span 2; }}
-        .btn-restart {{ background: var(--primary); color: #000; }}
-        .btn-git {{ background: #444; color: #fff; }}
-        .btn-reboot {{ background: #a33; color: #fff; }}
-        .btn-shutdown {{ background: #800; color: #fff; }}
+        }
+        .full-width { grid-column: span 2; }
+        .btn-restart { background: var(--primary); color: #000; }
+        .btn-git { background: #444; color: #fff; }
+        .btn-reboot { background: #a33; color: #fff; }
+        .btn-shutdown { background: #800; color: #fff; }
 
-        .status {{ margin-top: 20px; font-size: 14px; color: var(--primary); text-align: center; font-weight: 500; }}
-        .back-link {{ margin-top: 30px; font-size: 14px; color: #666; text-decoration: none; }}
+        .status { margin-top: 20px; font-size: 14px; color: var(--primary); text-align: center; font-weight: 500; }
+        .back-link { margin-top: 30px; font-size: 14px; color: #666; text-decoration: none; }
 
-        @media (max-width: 500px) {{
-            .system-controls {{ grid-template-columns: 1fr; }}
-            .full-width {{ grid-column: span 1; }}
-        }}
+        @media (max-width: 500px) {
+            .system-controls { grid-template-columns: 1fr; }
+            .full-width { grid-column: span 1; }
+        }
     </style>
 </head>
 <body>
@@ -297,7 +300,7 @@ ONBOARDING_HTML = """
     <form onsubmit="saveConfig(event)">
         <label>Access Token</label>
         <div class="token-group">
-            <input type="password" id="token" placeholder="Your Token" value="{token_value}">
+            <input type="password" id="token" placeholder="Your Token" value="${token_value}">
             <button type="button" onclick="toggleToken()">Show</button>
             <button type="button" onclick="copyToken()">Copy</button>
         </div>
@@ -345,73 +348,73 @@ ONBOARDING_HTML = """
         const storedToken = localStorage.getItem('marvin_token');
         if (storedToken) document.getElementById('token').value = storedToken;
 
-        function toggleToken() {{
+        function toggleToken() {
             const t = document.getElementById('token');
             t.type = t.type === 'password' ? 'text' : 'password';
-        }}
+        }
 
-        async function copyToken() {{
+        async function copyToken() {
             const t = document.getElementById('token');
-            try {{
+            try {
                 await navigator.clipboard.writeText(t.value);
                 alert("Copied!");
-            }} catch (err) {{
+            } catch (err) {
                 t.select(); document.execCommand('copy'); alert("Selected! Use Ctrl+C");
-            }}
-        }}
+            }
+        }
 
-        async function saveConfig(e) {{
+        async function saveConfig(e) {
             e.preventDefault();
             const status = document.getElementById('status');
-            const data = {{
+            const data = {
                 token: document.getElementById('token').value,
                 name: document.getElementById('name').value,
                 role: document.getElementById('role').value,
                 goals: document.getElementById('goals').value,
                 model: document.getElementById('model').value,
                 permissions: document.getElementById('permissions').value
-            }};
+            };
             status.textContent = "Syncing...";
-            try {{
-                const res = await fetch('/save-config', {{
+            try {
+                const res = await fetch('/save-config', {
                     method: 'POST',
-                    headers: {{ 'Content-Type': 'application/json' }},
+                    headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(data)
-                }});
-                if (res.ok) {{
+                });
+                if (res.ok) {
                     status.textContent = "Configuration Applied!";
                     localStorage.setItem('marvin_token', data.token);
-                }} else {{
+                } else {
                     const err = await res.json();
                     status.textContent = "Sync Failed: " + (err.error || "Bad Token");
-                }}
-            }} catch (err) {{ status.textContent = "Server Unreachable"; }}
-        }}
+                }
+            } catch (err) { status.textContent = "Server Unreachable"; }
+        }
 
-        async function confirmAction(action) {{
+        async function confirmAction(action) {
             if (confirm("Execute system " + action + "?")) await sendSystemAction(action);
-        }}
+        }
 
-        async function sendSystemAction(action) {{
+        async function sendSystemAction(action) {
             const status = document.getElementById('status');
             const token = document.getElementById('token').value || localStorage.getItem('marvin_token');
             status.textContent = "Requesting " + action + "...";
-            try {{
-                const res = await fetch('/system-action', {{
+            try {
+                const res = await fetch('/system-action', {
                     method: 'POST',
-                    headers: {{ 'Content-Type': 'application/json' }},
-                    body: JSON.stringify({{ token: token, action: action }})
-                }});
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ token: token, action: action })
+                });
                 const data = await res.json();
                 status.textContent = res.ok ? "Success" : "Error: " + data.error;
-            }} catch (err) {{ status.textContent = "Failed"; }}
-        }}
+            } catch (err) { status.textContent = "Failed"; }
+        }
     </script>
 </body>
 </html>
-"""
+""")
 
-MEMORY_HTML = """
+MEMORY_HTML = Template("""
 <!DOCTYPE html>
 <html>
 <head>
@@ -419,55 +422,55 @@ MEMORY_HTML = """
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0">
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <style>
-        :root {{ --primary: #dcb158; --bg: #121212; --panel: #1a1a1a; }}
-        body {{
+        :root { --primary: #dcb158; --bg: #121212; --panel: #1a1a1a; }
+        body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             background: var(--bg); color: #ccc; margin: 0; display: flex; height: 100vh; overflow: hidden;
-        }}
+        }
 
-        #sidebar {{
+        #sidebar {
             width: 280px; background: var(--panel); border-right: 1px solid #333;
             padding: 20px; box-sizing: border-box; display: flex; flex-direction: column;
             transition: transform 0.3s ease;
-        }}
+        }
 
-        #content {{ flex: 1; padding: 30px; overflow-y: auto; background: var(--bg); position: relative; }}
+        #content { flex: 1; padding: 30px; overflow-y: auto; background: var(--bg); position: relative; }
 
-        h1 {{ color: var(--primary); margin: 0 0 20px 0; font-size: 1.3rem; }}
-        ul {{ list-style: none; padding: 0; margin: 0; }}
-        li {{
+        h1 { color: var(--primary); margin: 0 0 20px 0; font-size: 1.3rem; }
+        ul { list-style: none; padding: 0; margin: 0; }
+        li {
             padding: 12px; cursor: pointer; border-radius: 8px; color: #888;
             transition: 0.2s; margin-bottom: 4px; font-size: 14px;
-        }}
-        li:hover {{ background: #222; color: #fff; }}
-        li.active {{ background: var(--primary); color: #000; font-weight: 700; }}
+        }
+        li:hover { background: #222; color: #fff; }
+        li.active { background: var(--primary); color: #000; font-weight: 700; }
 
-        #mobile-toggle {{
+        #mobile-toggle {
             display: none; position: fixed; bottom: 20px; right: 20px;
             width: 56px; height: 56px; border-radius: 28px; background: var(--primary);
             color: #000; border: none; font-size: 24px; box-shadow: 0 4px 12px rgba(0,0,0,0.5);
             z-index: 100; align-items: center; justify-content: center;
-        }}
+        }
 
-        .back {{ color: #555; text-decoration: none; margin-top: auto; font-size: 13px; padding-top: 20px; }}
+        .back { color: #555; text-decoration: none; margin-top: auto; font-size: 13px; padding-top: 20px; }
 
-        #markdown {{ max-width: 800px; margin: 0 auto; line-height: 1.6; }}
-        #markdown h1, #markdown h2 {{ color: var(--primary); border-bottom: 1px solid #333; padding-bottom: 8px; }}
-        #markdown code {{ background: #333; padding: 2px 6px; border-radius: 4px; font-family: monospace; font-size: 0.9em; }}
-        #markdown pre {{ background: #1a1a1a; padding: 15px; border-radius: 10px; overflow-x: auto; border: 1px solid #333; }}
-        #markdown a {{ color: var(--primary); }}
-        #markdown blockquote {{ border-left: 4px solid var(--primary); margin: 0; padding-left: 20px; color: #aaa; }}
+        #markdown { max-width: 800px; margin: 0 auto; line-height: 1.6; }
+        #markdown h1, #markdown h2 { color: var(--primary); border-bottom: 1px solid #333; padding-bottom: 8px; }
+        #markdown code { background: #333; padding: 2px 6px; border-radius: 4px; font-family: monospace; font-size: 0.9em; }
+        #markdown pre { background: #1a1a1a; padding: 15px; border-radius: 10px; overflow-x: auto; border: 1px solid #333; }
+        #markdown a { color: var(--primary); }
+        #markdown blockquote { border-left: 4px solid var(--primary); margin: 0; padding-left: 20px; color: #aaa; }
 
-        @media (max-width: 768px) {{
-            #sidebar {{
+        @media (max-width: 768px) {
+            #sidebar {
                 position: fixed; top: 0; left: 0; bottom: 0; z-index: 80;
                 transform: translateX(-100%); width: 260px;
-            }}
-            #sidebar.open {{ transform: translateX(0); box-shadow: 10px 0 30px rgba(0,0,0,0.5); }}
-            #content {{ padding: 20px; padding-top: 60px; }}
-            #mobile-toggle {{ display: flex; }}
-            h1 {{ font-size: 1.1rem; }}
-        }}
+            }
+            #sidebar.open { transform: translateX(0); box-shadow: 10px 0 30px rgba(0,0,0,0.5); }
+            #content { padding: 20px; padding-top: 60px; }
+            #mobile-toggle { display: flex; }
+            h1 { font-size: 1.1rem; }
+        }
     </style>
 </head>
 <body>
@@ -489,40 +492,40 @@ MEMORY_HTML = """
         const markdown = document.getElementById('markdown');
         const sidebar = document.getElementById('sidebar');
 
-        function toggleSidebar() {{ sidebar.classList.toggle('open'); }}
+        function toggleSidebar() { sidebar.classList.toggle('open'); }
 
-        async function loadFiles() {{
-            try {{
-                const res = await fetch('/api/memory/list?token=' + token);
+        async function loadFiles() {
+            try {
+                const res = await fetch('/api/memory/list?token=' + (token || ""));
                 const files = await res.json();
                 fileList.innerHTML = "";
-                files.forEach(f => {{
+                files.forEach(f => {
                     const li = document.createElement('li');
                     li.textContent = f;
-                    li.onclick = () => {{
+                    li.onclick = () => {
                         loadFile(f, li);
                         if (window.innerWidth <= 768) toggleSidebar();
-                    }};
+                    };
                     fileList.appendChild(li);
-                }});
-            }} catch (e) {{ fileList.innerHTML = "List unavailable"; }}
-        }}
+                });
+            } catch (e) { fileList.innerHTML = "List unavailable"; }
+        }
 
-        async function loadFile(filename, el) {{
+        async function loadFile(filename, el) {
             document.querySelectorAll('li').forEach(l => l.classList.remove('active'));
             el.classList.add('active');
             markdown.innerHTML = "<i>Reading...</i>";
-            try {{
-                const res = await fetch('/api/memory/read?file=' + filename + '&token=' + token);
+            try {
+                const res = await fetch('/api/memory/read?file=' + filename + '&token=' + (token || ""));
                 if (!res.ok) throw new Error();
                 const text = await res.text();
                 markdown.innerHTML = marked.parse(text);
                 document.getElementById('content').scrollTop = 0;
-            }} catch (e) {{ markdown.innerHTML = "Error loading content."; }}
-        }}
+            } catch (e) { markdown.innerHTML = "Error loading content."; }
+        }
 
         loadFiles();
     </script>
 </body>
 </html>
-"""
+""")
