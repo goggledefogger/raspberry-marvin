@@ -12,8 +12,9 @@ HTML_TEMPLATE = """
             background: var(--bg); color: var(--text); padding: 15px;
             display: flex; flex-direction: column; align-items: center;
             height: 100vh; height: -webkit-fill-available; box-sizing: border-box; margin: 0;
+            overflow: hidden;
         }
-        h1 { color: var(--primary); margin: 0 0 15px 0; font-size: 1.5rem; }
+        h1 { color: var(--primary); margin: 0 0 10px 0; font-size: 1.5rem; flex-shrink: 0; }
 
         #simple-mode { display: flex; flex-direction: column; align-items: center; width: 100%; flex: 1; min-height: 0; }
 
@@ -28,11 +29,11 @@ HTML_TEMPLATE = """
 
         .controls {
             width: 100%; max-width: 800px; display: flex; flex-wrap: wrap;
-            gap: 8px; margin-bottom: 15px; justify-content: center;
+            gap: 8px; margin-bottom: 12px; justify-content: center; flex-shrink: 0;
         }
         .controls button { flex: 1; min-width: 60px; height: 44px; padding: 0; }
 
-        form { width: 100%; max-width: 800px; display: flex; gap: 10px; align-items: flex-end; }
+        form { width: 100%; max-width: 800px; display: flex; gap: 10px; align-items: flex-end; flex-shrink: 0; }
         textarea {
             flex: 1; min-height: 44px; max-height: 150px; padding: 12px;
             border-radius: 12px; border: 1px solid #444; background: #333;
@@ -50,9 +51,10 @@ HTML_TEMPLATE = """
         button:active { transform: scale(0.98); opacity: 0.8; }
 
         #terminal-mode {
-            display: none; width: 100%; max-width: 1000px; flex: 1;
+            display: none; width: 100%; max-width: 1000px;
+            flex: 1; min-height: 0; /* Important for flex growth */
             border: 1px solid #333; border-radius: 12px; overflow: hidden;
-            background: #000; position: relative;
+            background: #000; position: relative; margin-bottom: 10px;
         }
 
         #terminal-auth-hint {
@@ -62,8 +64,8 @@ HTML_TEMPLATE = """
             z-index: 10; font-weight: bold; backdrop-filter: blur(4px);
         }
 
-        .status { margin-top: 5px; font-size: 12px; opacity: 0.8; height: 15px; text-align: center; }
-        .links { margin-top: 10px; text-align: center; width: 100%; }
+        .status { margin-top: 5px; font-size: 12px; opacity: 0.8; height: 15px; text-align: center; flex-shrink: 0; }
+        .links { margin-top: 5px; text-align: center; width: 100%; flex-shrink: 0; }
         .links a { color: #888; text-decoration: none; margin: 0 15px; font-size: 14px; }
 
         @media (max-width: 600px) {
@@ -108,7 +110,7 @@ HTML_TEMPLATE = """
 
     <div class="status" id="status"></div>
     <div class="links">
-        <button id="toggle-btn" class="ctrl" onclick="toggleMode()" style="background: #333; margin: 0 auto 15px auto; width: 100%; max-width: 300px;">Switch to Interactive Terminal</button>
+        <button id="toggle-btn" class="ctrl" onclick="toggleMode()" style="background: #333; margin: 0 auto 10px auto; width: 100%; max-width: 300px;">Switch to Interactive Terminal</button>
         <div>
             <a href="/onboard">Configure</a>
             <a href="/memory">Memory Explorer</a>
@@ -122,14 +124,14 @@ HTML_TEMPLATE = """
         const urlParams = new URLSearchParams(window.location.search);
         const urlToken = urlParams.get('token');
         if (urlToken) {
-            window.history.replaceState({}, document.title, "/");
+            window.history.replaceState({}, document.title, window.location.pathname);
             localStorage.setItem('marvin_token', urlToken);
         }
 
         const getToken = () => {
              const inVal = document.getElementById('token').value;
-             // Remove complex interpolation check that might confuse parser
-             if (inVal && inVal.length > 10) return inVal;
+             // Check if it's a real token (not a jinja placeholder)
+             if (inVal && inVal.length > 20 && !inVal.includes('{{')) return inVal;
              return localStorage.getItem('marvin_token') || "";
         };
 
@@ -170,7 +172,7 @@ HTML_TEMPLATE = """
                 frame.src = "";
             } else {
                 simple.style.display = 'none';
-                terminal.style.display = 'flex';
+                terminal.style.display = 'flex'; // Use flex to respect body's flex layout
                 toggle.textContent = "Switch to Simple View";
                 localStorage.setItem('marvin_view', 'terminal');
                 frame.src = ttydUrl;
@@ -405,7 +407,7 @@ ONBOARDING_HTML = """
                 });
                 const data = await res.json();
                 status.textContent = res.ok ? "Success" : "Error: " + data.error;
-            } catch (err) { status.textContent = "Failed"; }
+            } catch (err) {{ status.textContent = "Failed"; }}
         }
     </script>
 </body>
@@ -472,6 +474,7 @@ MEMORY_HTML = """
     </style>
 </head>
 <body>
+    <input type="hidden" id="token-fallback" value="{{ token_value }}">
     <button id="mobile-toggle" onclick="toggleSidebar()">📂</button>
 
     <div id="sidebar">
@@ -494,7 +497,14 @@ MEMORY_HTML = """
             window.history.replaceState({}, document.title, window.location.pathname);
         }
 
-        const token = localStorage.getItem('marvin_token') || "";
+        const getToken = () => {
+             const fb = document.getElementById('token-fallback').value;
+             // Check if it's a real token
+             if (fb && fb.length > 20 && !fb.includes('{{')) return fb;
+             return localStorage.getItem('marvin_token') || "";
+        }
+
+        const token = getToken();
         const fileList = document.getElementById('fileList');
         const markdown = document.getElementById('markdown');
         const sidebar = document.getElementById('sidebar');
@@ -504,6 +514,7 @@ MEMORY_HTML = """
         async function loadFiles() {
             try {
                 const res = await fetch('/api/memory/list?token=' + (token || ""));
+                if (!res.ok) throw new Error();
                 const files = await res.json();
                 fileList.innerHTML = "";
                 files.forEach(f => {
@@ -515,7 +526,7 @@ MEMORY_HTML = """
                     };
                     fileList.appendChild(li);
                 });
-            } catch (e) { fileList.innerHTML = "List unavailable"; }
+            } catch (e) { fileList.innerHTML = "List unavailable (Auth required)"; }
         }
 
         async function loadFile(filename, el) {

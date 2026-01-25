@@ -57,7 +57,7 @@ class InputHandler(http.server.BaseHTTPRequestHandler):
 
         # UI: Memory Page
         if self.path == '/memory':
-            self.render_template(MEMORY_HTML)
+            self.render_template(MEMORY_HTML, {"token_value": AUTH_TOKEN})
             return
 
         # UI: Onboarding Page
