@@ -95,8 +95,13 @@ sudo systemctl enable marvin-input.service
 sudo systemctl restart marvin-input.service
 
 echo -e "${GREEN}Service 'marvin-input' installed and started!${NC}"
+echo -e "${GREEN}Interactive terminal (ttyd) will be available on port 5001.${NC}"
 
 
-# 5. Setup Token and Alias (Already done by setup.sh, but let's remind)
+# 6. Setup Alias
+if ! grep -q "marvin-remote" "$HOME/.bashrc"; then
+    echo "alias marvin-remote='ssh -t localhost tmux attach -t marvin-session'" >> "$HOME/.bashrc"
+fi
+
 echo -e "${GREEN}Installation Complete!${NC}"
-echo "Run 'marvin-remote' to start."
+echo "Connect remotely: http://$(hostname).local:5000"

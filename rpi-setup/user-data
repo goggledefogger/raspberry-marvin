@@ -3,7 +3,7 @@
 # Hostname
 hostname: marvin-pi
 
-# Network Setup (Ubuntu / Netplan)
+# File Setup
 write_files:
   - path: /etc/netplan/99-marvin-wifi.yaml
     permissions: '0600'
@@ -17,7 +17,17 @@ write_files:
               "YOUR_WIFI_SSID":
                 password: "YOUR_WIFI_PASSWORD"
 
-# User Setup (Default RPi OS user 'pi' is often disabled, so we rely on this)
+  - path: /etc/motd
+    content: |
+      Welcome to your Marvin AI assistant!
+
+      To start manually:
+        marvin-remote
+
+      To connect remotely:
+        http://marvin-pi.local:5000/
+
+# User Setup
 users:
   - name: marvin
     gecos: Marvin User
@@ -25,8 +35,8 @@ users:
     groups: users, admin, sudo
     shell: /bin/bash
     lock_passwd: false
-    # Password: "marvin" (insecure, user should change or use RPi Imager to set)
-    passwd: $6$rounds=4096$w.K/..$1d... (REPLACE WITH HASH OR USE IMAGER)
+    # Password: "marvin"
+    passwd: $6$rounds=4096$w.K/..$1d...
 
 # Install Packages
 packages:
@@ -38,8 +48,8 @@ packages:
   - nodejs
   - npm
   - vim
-  - avahi-daemon  # Required for .local hostname resolution (mDNS)
-  - libnss-mdns   # Required for .local hostname resolution
+  - avahi-daemon
+  - libnss-mdns
 
 # Run commands on first boot
 runcmd:
@@ -89,15 +99,3 @@ runcmd:
     EOF
   - systemctl enable marvin-input.service
   - systemctl start marvin-input.service
-
-write_files:
-  - path: /etc/motd
-    content: |
-      Welcome to your Marvin AI assistant!
-
-      To start manually:
-        marvin-remote
-
-      To connect remotely:
-        http://marvin-pi.local:5000/
-
