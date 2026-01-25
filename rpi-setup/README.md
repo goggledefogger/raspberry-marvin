@@ -46,19 +46,15 @@ Run this script on your Mac to copy the installer to the SD card:
 ./rpi-setup/deploy_to_sd.sh
 ```
 
-### Step 3: Boot & Install (on Pi)
-⚠️ **Important**: The installer does not run automatically on boot. You must run it once to set everything up.
-
+### Step 3: Boot & Go (on Pi)
 1.  Insert SD card into Pi and power up.
-2.  Wait 2 minutes for it to connect to Wi-Fi.
-3.  SSH into the Pi: `ssh marvin@marvin-pi.local`
-4.  **Run the One-Time Installer:**
+2.  Wait ~5-10 minutes for the first boot to finish.
+    *   **Automatic Setup**: If you used the `user-data` configuration in Step 1, Marvin will automatically install Claude Code and start the web server for you.
+3.  **Manual Fallback (If needed)**:
+    If things aren't working, SSH into the Pi (`ssh marvin@marvin-pi.local`) and run:
     ```bash
-    # Try the Bookworm path first:
     sudo bash /boot/firmware/auto-install.sh
-
-    # If that says "No such file", try:
-    # sudo bash /boot/auto-install.sh
+    # If that fails: sudo bash /boot/auto-install.sh
     ```
     *This will install Claude Code, VNC (if selected), and start the web server.*
 
