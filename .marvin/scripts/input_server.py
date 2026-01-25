@@ -23,10 +23,10 @@ HTML_TEMPLATE = """
         #output {
             flex: 1; width: 100%; max-width: 800px;
             background: #1e1e1e; border: 1px solid #333; border-radius: 8px;
-            padding: 15px; overflow-y: auto;
-            white-space: pre-wrap; font-family: "Menlo", "Monaco", "Courier New", monospace;
+            padding: 15px; overflow-y: auto; overflow-x: auto;
+            white-space: pre; font-family: "Menlo", "Monaco", "Courier New", monospace;
             font-size: 13px; margin-bottom: 20px; box-sizing: border-box;
-            line-height: 1.2;
+            line-height: normal; # For character alignment
             color: #ccc;
         }
         form { width: 100%; max-width: 800px; display: flex; gap: 10px; }
