@@ -17,10 +17,10 @@ HTML_TEMPLATE = """
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <script src="https://cdn.jsdelivr.net/npm/ansi_up@5.1.0/ansi_up.min.js"></script>
     <style>
-        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: #121212; color: #fff; padding: 20px; display: flex; flex-direction: column; align-items: center; height: 100vh; box-sizing: border-box; }
-        h1 { color: #dcb158; margin-bottom: 20px; margin-top: 0; }
+        body {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: #121212; color: #fff; padding: 20px; display: flex; flex-direction: column; align-items: center; height: 100vh; box-sizing: border-box; }}
+        h1 {{ color: #dcb158; margin-bottom: 20px; margin-top: 0; }}
         /* Terminal Window style */
-        #output {
+        #output {{
             flex: 1; width: 100%; max-width: 800px;
             background: #1e1e1e; border: 1px solid #333; border-radius: 8px;
             padding: 15px; overflow-y: auto; overflow-x: auto;
@@ -28,16 +28,16 @@ HTML_TEMPLATE = """
             font-size: 13px; margin-bottom: 20px; box-sizing: border-box;
             line-height: normal; # For character alignment
             color: #ccc;
-        }
-        form { width: 100%; max-width: 800px; display: flex; gap: 10px; }
-        .controls { width: 100%; max-width: 800px; display: flex; gap: 5px; margin-bottom: 10px; justify-content: flex-end; }
-        textarea { flex: 1; height: 50px; padding: 10px; border-radius: 8px; border: 1px solid #444; background: #333; color: #fff; font-size: 16px; box-sizing: border-box; resize: none; }
-        button { border-radius: 8px; border: none; background: #dcb158; color: #000; font-weight: bold; font-size: 14px; cursor: pointer; transition: background 0.2s; padding: 10px 15px; }
-        button.ctrl { background: #444; color: #fff; }
-        button:active { background: #b08d46; }
-        .status { margin-top: 5px; font-size: 12px; opacity: 0.8; height: 20px; text-align: center; }
-        .links { margin-top: 10px; font-size: 12px; }
-        .links a { color: #666; text-decoration: none; margin: 0 10px; }
+        }}
+        form {{ width: 100%; max-width: 800px; display: flex; gap: 10px; }}
+        .controls {{ width: 100%; max-width: 800px; display: flex; gap: 5px; margin-bottom: 10px; justify-content: flex-end; }}
+        textarea {{ flex: 1; height: 50px; padding: 10px; border-radius: 8px; border: 1px solid #444; background: #333; color: #fff; font-size: 16px; box-sizing: border-box; resize: none; }}
+        button {{ border-radius: 8px; border: none; background: #dcb158; color: #000; font-weight: bold; font-size: 14px; cursor: pointer; transition: background 0.2s; padding: 10px 15px; }}
+        button.ctrl {{ background: #444; color: #fff; }}
+        button:active {{ background: #b08d46; }}
+        .status {{ margin-top: 5px; font-size: 12px; opacity: 0.8; height: 20px; text-align: center; }}
+        .links {{ margin-top: 10px; font-size: 12px; }}
+        .links a {{ color: #666; text-decoration: none; margin: 0 10px; }}
     </style>
 </head>
 <body>
