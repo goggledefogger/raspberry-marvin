@@ -53,6 +53,7 @@ HTML_TEMPLATE = """
         #terminal-mode {
             display: none; width: 100%; max-width: 1000px;
             flex: 1; min-height: 0;
+            flex-direction: column; /* Ensure hint and iframe stack vertically */
             border: 1px solid #333; border-radius: 12px; overflow: hidden;
             background: #000; position: relative; margin-bottom: 10px;
         }
@@ -105,7 +106,7 @@ HTML_TEMPLATE = """
             🔒 Login: <code>marvin</code> / <code>[Your Token]</code>
             <button onclick="this.parentElement.style.display='none'" style="display:inline; margin-left: 8px; padding: 4px 8px; font-size: 10px; background: #000; color: #fff; border-radius: 4px;">Hide</button>
         </div>
-        <iframe id="ttyd-frame" src="" style="width: 100%; height: 100%; border: none;"></iframe>
+        <iframe id="ttyd-frame" src="" style="width: 100%; flex: 1; border: none;"></iframe>
     </div>
 
     <div class="status" id="status"></div>
