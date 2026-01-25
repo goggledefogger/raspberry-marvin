@@ -68,6 +68,37 @@ fi
 echo "Enabling SSH..."
 touch "$SD_MOUNT/ssh"
 
+    if [[ ! $REPLY =~ ^[Yy]$ ]]; then
+        exit 1
+    fi
+fi
+
+# Enable SSH (Always)
+echo "Enabling SSH..."
+touch "$SD_MOUNT/ssh"
+
+# 2.5: Emergency Password Reset
+echo ""
+echo "Do you want to RESET the user password?"
+echo "(Useful if you forgot it or skipped the Imager setup)"
+read -p "Reset Password? (y/N) " -n 1 -r
+echo ""
+if [[ $REPLY =~ ^[Yy]$ ]]; then
+    # Generate userconf.txt
+    # Request Password
+    echo -n "Enter new password for user 'marvin': "
+    read -s PASSWORD
+    echo ""
+
+    # Hash it (Raspberry Pi OS requires OpenSSL SHA-512 hash)
+    # userconf.txt format: username:encrypted-password
+    # echo 'mypassword' | openssl passwd -6 -stdin
+    HASHED_PASS=$(echo -n "$PASSWORD" | openssl passwd -6 -stdin)
+    echo "marvin:$HASHED_PASS" > "$SD_MOUNT/userconf.txt"
+
+    echo -e "${GREEN}Password reset! userconf.txt created.${NC}"
+fi
+
 # 3. Optional: Configure VNC/Desktop
 echo ""
 echo "Do you want to install a Desktop Environment & VNC?"
