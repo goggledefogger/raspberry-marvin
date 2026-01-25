@@ -15,7 +15,7 @@
         "hooks": [
           {
             "type": "prompt",
-            "prompt": "Evaluate Marvin's memory persistence. \nFACTORS: \n1. Did the user provide new info, goals, or tasks? \n2. Did Marvin use a tool (write_to_file, etc.) to update state/current.md, state/goals.md, or state/todos.md in THIS turn? \n\nCRITERIA: If (1) is true and (2) is false, you MUST fail. \n\nRESPONSE FORMAT: Return ONLY a valid JSON object: \n{\"ok\": false, \"reason\": \"Information changed but state/ files were not updated. Update state/current.md, state/goals.md, or state/todos.md BEFORE stopping.\"} \nor \n{\"ok\": true}",
+            "prompt": "Evaluate Marvin's memory persistence. \nFACTORS: \n1. Did the user provide NEW SIGNIFICANT information (new goals, project changes, new tasks, deadline updates)? \n2. Did Marvin use a tool to update state/current.md, state/goals.md, or state/todos.md in THIS turn? \n\nCRITERIA: \n- If (1) is true and (2) is false, you MUST fail. \n- If the user input was conversational, a clarification, or a temporary command (e.g. 'test', 'cool', 'run this'), you MUST succeed. \n\nRESPONSE FORMAT: Return ONLY a valid JSON object: \n{\"ok\": false, \"reason\": \"Significant information changed but state/ files were not updated. Update state/current.md, state/goals.md, or state/todos.md BEFORE stopping.\"} \nor \n{\"ok\": true}",
             "timeout": 30
           }
         ]
