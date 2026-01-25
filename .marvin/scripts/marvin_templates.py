@@ -213,6 +213,7 @@ HTML_TEMPLATE = """
             const toggle = document.getElementById('toggle-btn');
             const frame = document.getElementById('ttyd-frame');
 
+            if (simple.style.display === 'none') {
                 simple.style.display = 'flex';
                 terminal.style.display = 'none';
                 simpleCtrls.style.display = 'flex';
