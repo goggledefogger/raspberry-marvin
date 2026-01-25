@@ -120,12 +120,14 @@ cp "$SCRIPT_DIR/auto-install.sh" "$SD_MOUNT/"
 # Sync to ensure write
 sync
 
-echo -e "${GREEN}Success!${NC}"
-echo "SD Card prepared."
-echo ""
-echo -e "${YELLOW}Next Steps:${NC}"
-echo "1. Eject SD Card and insert into Pi."
-echo "2. Power on and wait 5 minutes."
-echo "3. SSH in: ssh marvin@marvin-pi.local"
-echo "4. Run the installer: bash /boot/auto-install.sh"
+    echo -e "${GREEN}Success!${NC}"
+    echo "SD Card prepared."
+    echo ""
+    echo -e "${YELLOW}Next Steps:${NC}"
+    echo "1. Eject SD Card and insert into Pi."
+    echo "2. Power on and wait 5 minutes."
+    echo "3. SSH in: ssh marvin@marvin-pi.local"
+    echo "4. Run the installer:"
+    echo "   sudo bash /boot/firmware/auto-install.sh"
+    echo "   (or /boot/auto-install.sh if that doesn't exist)"
 

@@ -52,7 +52,8 @@ Run this script on your Mac to copy the installer to the SD card:
 3.  SSH into the Pi: `ssh marvin@marvin-pi.local`
 4.  Run the auto-installer:
     ```bash
-    /boot/auto-install.sh
+    sudo bash /boot/firmware/auto-install.sh
+    # (Or /boot/auto-install.sh on older OS versions)
     ```
     *This will install Claude Code, `uv`, and start the web server.*
 
