@@ -109,12 +109,20 @@ HTML_TEMPLATE = """
     </main>
 
     <footer id="footer">
+    <footer id="footer">
         <div id="simple-controls" class="controls">
             <button class="ctrl" onclick="sendKey('Up')">&uarr;</button>
             <button class="ctrl" onclick="sendKey('Down')">&darr;</button>
             <button class="ctrl" onclick="sendKey('Escape')">Esc</button>
             <button class="ctrl" onclick="sendKey('C-c')">^C</button>
             <button class="ctrl" onclick="sendKey('Enter')" style="background: #28a745; color: #fff; flex: 2;">Enter</button>
+        </div>
+
+        <div id="terminal-controls" class="controls" style="display:none">
+            <button class="ctrl" onclick="sendKey('Tab')">Tab</button>
+            <button class="ctrl" onclick="sendKey('Escape')">Esc</button>
+            <button class="ctrl" onclick="sendKey('C-c')">^C</button>
+            <button class="ctrl" onclick="sendKey('Enter')" style="background: #28a745; color: #fff; flex: 1;">Enter</button>
         </div>
 
         <form id="inputForm" onsubmit="sendCheck(event)">
@@ -195,6 +203,7 @@ HTML_TEMPLATE = """
                 simple.style.display = 'flex';
                 terminal.style.display = 'none';
                 simpleCtrls.style.display = 'flex';
+                document.getElementById('terminal-controls').style.display = 'none';
                 inputForm.style.display = 'flex';
                 footerLinks.classList.remove('minimal');
                 footerStatus.style.display = 'block';
@@ -205,6 +214,7 @@ HTML_TEMPLATE = """
                 simple.style.display = 'none';
                 terminal.style.display = 'flex';
                 simpleCtrls.style.display = 'none';
+                document.getElementById('terminal-controls').style.display = 'flex';
                 inputForm.style.display = 'none';
                 footerLinks.classList.add('minimal');
                 footerStatus.style.display = 'none';
