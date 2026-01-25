@@ -41,8 +41,8 @@ HTML_TEMPLATE = """
             font-size: 13px; line-height: 1.4; color: var(--text-dim);
         }
 
-        #terminal-mode { border: 1px solid #333; border-radius: 12px; overflow: hidden; background: #000; position: relative; }
-        #ttyd-frame { width: 100%; flex: 1; border: none; }
+        #terminal-mode { border: 1px solid #333; border-radius: 12px; overflow: hidden; background: #000; position: relative; flex: 1; display: flex; flex-direction: column; }
+        #ttyd-frame { width: 100%; flex: 1; border: none; overflow: auto; -webkit-overflow-scrolling: touch; }
 
         #terminal-auth-hint {
             position: absolute; top: 0; left: 0; right: 0;
@@ -78,6 +78,8 @@ HTML_TEMPLATE = """
         .links a { color: #888; text-decoration: none; font-size: 14px; }
 
         #toggle-btn { width: 100%; max-width: 300px; background: #333; color: #fff; height: 40px; }
+        .links.minimal .links-row { display: none; }
+        .links.minimal { gap: 0; }
 
         @media (max-width: 600px) {
             header { padding: 10px 0 0 0; }
@@ -106,7 +108,7 @@ HTML_TEMPLATE = """
         </div>
     </main>
 
-    <footer>
+    <footer id="footer">
         <div id="simple-controls" class="controls">
             <button class="ctrl" onclick="sendKey('Up')">&uarr;</button>
             <button class="ctrl" onclick="sendKey('Down')">&darr;</button>
@@ -123,7 +125,7 @@ HTML_TEMPLATE = """
 
         <div class="status" id="status"></div>
 
-        <div class="links">
+        <div class="links" id="footer-links">
             <button id="toggle-btn" class="ctrl" onclick="toggleMode()">Switch to Interactive Terminal</button>
             <div class="links-row">
                 <a href="/onboard">Configure</a>
@@ -183,6 +185,9 @@ HTML_TEMPLATE = """
             const simple = document.getElementById('simple-mode');
             const terminal = document.getElementById('terminal-mode');
             const simpleCtrls = document.getElementById('simple-controls');
+            const inputForm = document.getElementById('inputForm');
+            const footerLinks = document.getElementById('footer-links');
+            const footerStatus = document.getElementById('status');
             const toggle = document.getElementById('toggle-btn');
             const frame = document.getElementById('ttyd-frame');
 
@@ -190,6 +195,9 @@ HTML_TEMPLATE = """
                 simple.style.display = 'flex';
                 terminal.style.display = 'none';
                 simpleCtrls.style.display = 'flex';
+                inputForm.style.display = 'flex';
+                footerLinks.classList.remove('minimal');
+                footerStatus.style.display = 'block';
                 toggle.textContent = "Switch to Interactive Terminal";
                 localStorage.setItem('marvin_view', 'simple');
                 frame.src = "";
@@ -197,6 +205,9 @@ HTML_TEMPLATE = """
                 simple.style.display = 'none';
                 terminal.style.display = 'flex';
                 simpleCtrls.style.display = 'none';
+                inputForm.style.display = 'none';
+                footerLinks.classList.add('minimal');
+                footerStatus.style.display = 'none';
                 toggle.textContent = "Switch to Simple View";
                 localStorage.setItem('marvin_view', 'terminal');
                 frame.src = ttydUrl;
