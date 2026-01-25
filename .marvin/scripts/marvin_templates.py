@@ -19,11 +19,12 @@ HTML_TEMPLATE = """
         #simple-mode { display: flex; flex-direction: column; align-items: center; width: 100%; flex: 1; min-height: 0; }
 
         #output {
-            flex: 1; width: 100%; max-width: 800px;
+            flex: 1; width: 100%; max-width: 1000px;
             background: var(--surface); border: 1px solid #333; border-radius: 12px;
             padding: 12px; overflow-y: auto; overflow-x: auto;
-            white-space: pre; font-family: "Menlo", "Monaco", "Courier New", monospace;
-            font-size: 12px; margin-bottom: 15px; box-sizing: border-box;
+            white-space: pre-wrap; word-break: break-all;
+            font-family: "Menlo", "Monaco", "Courier New", monospace;
+            font-size: 12px; margin-bottom: 12px; box-sizing: border-box;
             line-height: 1.4; color: var(--text-dim);
         }
 
@@ -35,7 +36,7 @@ HTML_TEMPLATE = """
 
         form { width: 100%; max-width: 800px; display: flex; gap: 10px; align-items: flex-end; flex-shrink: 0; }
         textarea {
-            flex: 1; min-height: 44px; max-height: 150px; padding: 12px;
+            flex: 1; min-height: 44px; max-height: 120px; padding: 12px;
             border-radius: 12px; border: 1px solid #444; background: #333;
             color: #fff; font-size: 16px; box-sizing: border-box; resize: none;
             line-height: 1.4;
@@ -51,9 +52,8 @@ HTML_TEMPLATE = """
         button:active { transform: scale(0.98); opacity: 0.8; }
 
         #terminal-mode {
-            display: none; width: 100%; max-width: 1000px;
-            flex-grow: 1; flex-shrink: 1; flex-basis: 0%; /* Explictly grow to fill */
-            min-height: 100px; /* Minimum useful height */
+            display: none; width: 100%; max-width: 1200px;
+            flex: 1; min-height: 0;
             flex-direction: column;
             border: 1px solid #333; border-radius: 12px; overflow: hidden;
             background: #000; position: relative; margin-bottom: 10px;
@@ -144,7 +144,7 @@ HTML_TEMPLATE = """
         const tx = document.getElementById('cmd');
         tx.addEventListener("input", function() {
             this.style.height = '44px';
-            this.style.height = Math.min(this.scrollHeight, 150) + "px";
+            this.style.height = Math.min(this.scrollHeight, 120) + "px";
         });
 
         // Polling Output
@@ -156,9 +156,11 @@ HTML_TEMPLATE = """
                 const res = await fetch('/read');
                 if (res.ok) {
                     const rawText = await res.text();
-                    const isAtBottom = (outputDiv.scrollTop + outputDiv.clientHeight >= outputDiv.scrollHeight - 50);
+                    const isAtBottom = (outputDiv.scrollTop + outputDiv.clientHeight >= outputDiv.scrollHeight - 60);
                     outputDiv.innerHTML = ansi_up.ansi_to_html(rawText);
-                    if (isAtBottom) outputDiv.scrollTop = outputDiv.scrollHeight;
+                    if (isAtBottom) {
+                        outputDiv.scrollTo({ top: outputDiv.scrollHeight, behavior: 'smooth' });
+                    }
                 }
             } catch (e) {}
         }
@@ -177,13 +179,10 @@ HTML_TEMPLATE = """
                 frame.src = "";
             } else {
                 simple.style.display = 'none';
-                terminal.style.display = 'flex'; // This triggers vertical flex growth
+                terminal.style.display = 'flex';
                 toggle.textContent = "Switch to Simple View";
                 localStorage.setItem('marvin_view', 'terminal');
                 frame.src = ttydUrl;
-
-                // Debugging: help visualize if the frame is actually receiving size
-                console.log('Terminal Mode active. Container height:', terminal.offsetHeight);
             }
         }
 
@@ -237,6 +236,323 @@ HTML_TEMPLATE = """
                 sendCheck(e);
             }
         });
+    {% endraw %}
+    </script>
+</body>
+</html>
+"""
+
+ONBOARDING_HTML = """
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Configure Marvin</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0">
+    <style>
+        :root { --primary: #dcb158; --bg: #1a1a1a; --surface: #333; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: var(--bg); color: #fff; padding: 20px;
+            display: flex; flex-direction: column; align-items: center; margin: 0;
+        }
+        h1 { color: var(--primary); margin-bottom: 25px; font-size: 1.5rem; }
+        form { width: 100%; max-width: 450px; }
+        label { display: block; margin-top: 18px; margin-bottom: 6px; color: #aaa; font-size: 14px; font-weight: 500; }
+
+        input, textarea, select {
+            width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #444;
+            background: var(--surface); color: #fff; font-size: 16px; box-sizing: border-box;
+        }
+        textarea { height: 100px; resize: vertical; }
+
+        .token-group { display: flex; gap: 8px; margin-bottom: 0; }
+        .token-group input { flex: 1; }
+        .token-group button {
+            width: auto; margin: 0; padding: 0 15px; font-size: 13px;
+            background: #444; color: #fff; border-radius: 10px;
+        }
+
+        .submit-btn {
+            margin-top: 30px; width: 100%; padding: 15px; border-radius: 12px;
+            border: none; background: var(--primary); color: #000;
+            font-weight: 800; font-size: 16px; cursor: pointer;
+        }
+
+        hr { width:100%; max-width:450px; border: 0; border-top: 1px solid #333; margin: 40px 0; }
+
+        .system-controls {
+            width: 100%; max-width: 450px; display: grid;
+            grid-template-columns: 1fr 1fr; gap: 10px;
+        }
+        .system-controls button {
+            padding: 12px; border-radius: 10px; border: none;
+            font-weight: 600; font-size: 14px; cursor: pointer;
+        }
+        .full-width { grid-column: span 2; }
+        .btn-restart { background: var(--primary); color: #000; }
+        .btn-git { background: #444; color: #fff; }
+        .btn-reboot { background: #a33; color: #fff; }
+        .btn-shutdown { background: #800; color: #fff; }
+
+        .status { margin-top: 20px; font-size: 14px; color: var(--primary); text-align: center; font-weight: 500; }
+        .back-link { margin-top: 30px; font-size: 14px; color: #666; text-decoration: none; }
+
+        @media (max-width: 500px) {
+            .system-controls { grid-template-columns: 1fr; }
+            .full-width { grid-column: span 1; }
+        }
+    </style>
+</head>
+<body>
+    <h1>Configure Marvin</h1>
+    <form onsubmit="saveConfig(event)">
+        <label>Access Token</label>
+        <div class="token-group">
+            <input type="password" id="token" placeholder="Your Token" value="{{ token_value }}">
+            <button type="button" onclick="toggleToken()">Show</button>
+            <button type="button" onclick="copyToken()">Copy</button>
+        </div>
+
+        <label>Your Name</label>
+        <input type="text" id="name" placeholder="E.g. Danny">
+
+        <label>Role</label>
+        <input type="text" id="role" placeholder="Designer, Developer...">
+
+        <label>Goals & Focus</label>
+        <textarea id="goals" placeholder="- Finish the Raspberry Pi project\n- Keep health first..."></textarea>
+
+        <label>Default Model</label>
+        <select id="model">
+            <option value="haiku">Claude 3.5 Haiku (Fast)</option>
+            <option value="sonnet">Claude 3.5 Sonnet (Pro)</option>
+            <option value="opus">Claude 3 Opus (Strong)</option>
+        </select>
+
+        <label>Automation Level</label>
+        <select id="permissions">
+            <option value="default">Ask for Confirmation (Safe)</option>
+            <option value="auto">Auto-Approve Everything (Fast)</option>
+        </select>
+
+        <button type="submit" class="submit-btn">Save Preferences</button>
+    </form>
+
+    <div class="status" id="status"></div>
+
+    <hr>
+
+    <h2 style="color: #666; font-size: 1.1rem; margin-bottom: 15px;">Hardware & Session</h2>
+    <div class="system-controls">
+        <button class="btn-restart full-width" onclick="sendSystemAction('restart-marvin')">Restart Session</button>
+        <button class="btn-git full-width" onclick="sendSystemAction('git-pull')">Update Software (Git Pull)</button>
+        <button class="btn-reboot" onclick="confirmAction('reboot')">Reboot Pi</button>
+        <button class="btn-shutdown" onclick="confirmAction('shutdown')">Shutdown</button>
+    </div>
+
+    <a href="/" class="back-link">&larr; Back to Dashboard</a>
+
+    <script>
+    {% raw %}
+        const storedToken = localStorage.getItem('marvin_token');
+        if (storedToken) document.getElementById('token').value = storedToken;
+
+        function toggleToken() {
+            const t = document.getElementById('token');
+            t.type = t.type === 'password' ? 'text' : 'password';
+        }
+
+        async function copyToken() {
+            const t = document.getElementById('token');
+            try {
+                await navigator.clipboard.writeText(t.value);
+                alert("Copied!");
+            } catch (err) {
+                t.select(); document.execCommand('copy'); alert("Selected! Use Ctrl+C");
+            }
+        }
+
+        async function saveConfig(e) {
+            e.preventDefault();
+            const status = document.getElementById('status');
+            const data = {
+                token: document.getElementById('token').value,
+                name: document.getElementById('name').value,
+                role: document.getElementById('role').value,
+                goals: document.getElementById('goals').value,
+                model: document.getElementById('model').value,
+                permissions: document.getElementById('permissions').value
+            };
+            status.textContent = "Syncing...";
+            try {
+                const res = await fetch('/save-config', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                if (res.ok) {
+                    status.textContent = "Configuration Applied!";
+                    localStorage.setItem('marvin_token', data.token);
+                } else {
+                    const err = await res.json();
+                    status.textContent = "Sync Failed: " + (err.error || "Bad Token");
+                }
+            } catch (err) { status.textContent = "Server Unreachable"; }
+        }
+
+        async function confirmAction(action) {
+            if (confirm("Execute system " + action + "?")) await sendSystemAction(action);
+        }
+
+        async function sendSystemAction(action) {
+            const status = document.getElementById('status');
+            const token = document.getElementById('token').value || localStorage.getItem('marvin_token');
+            status.textContent = "Requesting " + action + "...";
+            try {
+                const res = await fetch('/system-action', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ token: token, action: action })
+                });
+                const data = await res.json();
+                status.textContent = res.ok ? "Success" : "Error: " + data.error;
+            } catch (err) { status.textContent = "Failed"; }
+        }
+    {% endraw %}
+    </script>
+</body>
+</html>
+"""
+
+MEMORY_HTML = """
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Marvin Memory</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+        :root { --primary: #dcb158; --bg: #121212; --panel: #1a1a1a; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: var(--bg); color: #ccc; margin: 0; display: flex; height: 100vh; overflow: hidden;
+        }
+
+        #sidebar {
+            width: 280px; background: var(--panel); border-right: 1px solid #333;
+            padding: 20px; box-sizing: border-box; display: flex; flex-direction: column;
+            transition: transform 0.3s ease;
+        }
+
+        #content { flex: 1; padding: 30px; overflow-y: auto; background: var(--bg); position: relative; }
+
+        h1 { color: var(--primary); margin: 0 0 20px 0; font-size: 1.3rem; }
+        ul { list-style: none; padding: 0; margin: 0; }
+        li {
+            padding: 12px; cursor: pointer; border-radius: 8px; color: #888;
+            transition: 0.2s; margin-bottom: 4px; font-size: 14px;
+        }
+        li:hover { background: #222; color: #fff; }
+        li.active { background: var(--primary); color: #000; font-weight: 700; }
+
+        #mobile-toggle {
+            display: none; position: fixed; bottom: 20px; right: 20px;
+            width: 56px; height: 56px; border-radius: 28px; background: var(--primary);
+            color: #000; border: none; font-size: 24px; box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+            z-index: 100; align-items: center; justify-content: center;
+        }
+
+        .back { color: #555; text-decoration: none; margin-top: auto; font-size: 13px; padding-top: 20px; }
+
+        #markdown { max-width: 800px; margin: 0 auto; line-height: 1.6; }
+        #markdown h1, #markdown h2 { color: var(--primary); border-bottom: 1px solid #333; padding-bottom: 8px; }
+        #markdown code { background: #333; padding: 2px 6px; border-radius: 4px; font-family: monospace; font-size: 0.9em; }
+        #markdown pre { background: #1a1a1a; padding: 15px; border-radius: 10px; overflow-x: auto; border: 1px solid #333; }
+        #markdown a { color: var(--primary); }
+        #markdown blockquote { border-left: 4px solid var(--primary); margin: 0; padding-left: 20px; color: #aaa; }
+
+        @media (max-width: 768px) {
+            #sidebar {
+                position: fixed; top: 0; left: 0; bottom: 0; z-index: 80;
+                transform: translateX(-100%); width: 260px;
+            }
+            #sidebar.open { transform: translateX(0); box-shadow: 10px 0 30px rgba(0,0,0,0.5); }
+            #content { padding: 20px; padding-top: 60px; }
+            #mobile-toggle { display: flex; }
+            h1 { font-size: 1.1rem; }
+        }
+    </style>
+</head>
+<body>
+    <input type="hidden" id="token-fallback" value="{{ token_value }}">
+    <button id="mobile-toggle" onclick="toggleSidebar()">📂</button>
+
+    <div id="sidebar">
+        <h1>Memory Access</h1>
+        <ul id="fileList">Loading...</ul>
+        <a href="/" class="back">&larr; Exit Explorer</a>
+    </div>
+
+    <div id="content">
+        <div id="markdown">Select a file from the list to explore Marvin's persistent state.</div>
+    </div>
+
+    <script>
+    {% raw %}
+        // Token Logic
+        const urlParams = new URLSearchParams(window.location.search);
+        const urlToken = urlParams.get('token');
+        if (urlToken) {
+            localStorage.setItem('marvin_token', urlToken);
+            // Clean URL
+            window.history.replaceState({}, document.title, window.location.pathname);
+        }
+
+        const getToken = () => {
+             const fb = document.getElementById('token-fallback').value;
+             if (fb && fb.length > 20 && !fb.includes('{{')) return fb;
+             return localStorage.getItem('marvin_token') || "";
+        }
+
+        const token = getToken();
+        const fileList = document.getElementById('fileList');
+        const markdown = document.getElementById('markdown');
+        const sidebar = document.getElementById('sidebar');
+
+        function toggleSidebar() { sidebar.classList.toggle('open'); }
+
+        async function loadFiles() {
+            try {
+                const res = await fetch('/api/memory/list?token=' + (token || ""));
+                if (!res.ok) throw new Error();
+                const files = await res.json();
+                fileList.innerHTML = "";
+                files.forEach(f => {
+                    const li = document.createElement('li');
+                    li.textContent = f;
+                    li.onclick = () => {
+                        loadFile(f, li);
+                        if (window.innerWidth <= 768) toggleSidebar();
+                    };
+                    fileList.appendChild(li);
+                });
+            } catch (e) { fileList.innerHTML = "List unavailable (Auth required)"; }
+        }
+
+        async function loadFile(filename, el) {
+            document.querySelectorAll('li').forEach(l => l.classList.remove('active'));
+            el.classList.add('active');
+            markdown.innerHTML = "<i>Reading...</i>";
+            try {
+                const res = await fetch('/api/memory/read?file=' + filename + '&token=' + (token || ""));
+                if (!res.ok) throw new Error();
+                const text = await res.text();
+                markdown.innerHTML = marked.parse(text);
+                document.getElementById('content').scrollTop = 0;
+            } catch (e) { markdown.innerHTML = "Error loading content."; }
+        }
+
+        loadFiles();
     {% endraw %}
     </script>
 </body>
