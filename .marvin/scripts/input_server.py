@@ -16,40 +16,83 @@ HTML_TEMPLATE = """
     <title>Marvin Remote</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <style>
-        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: #1a1a1a; color: #fff; padding: 20px; display: flex; flex-direction: column; align-items: center; }
-        h1 { color: #dcb158; margin-bottom: 20px; }
-        form { width: 100%; max-width: 400px; }
-        textarea { width: 100%; height: 100px; padding: 10px; margin-bottom: 10px; border-radius: 8px; border: 1px solid #444; background: #333; color: #fff; font-size: 16px; box-sizing: border-box; }
-        button { width: 100%; padding: 15px; border-radius: 8px; border: none; background: #dcb158; color: #000; font-weight: bold; font-size: 18px; cursor: pointer; transition: background 0.2s; }
-        button:active { background: #b08d46; }
-        .status { margin-top: 15px; font-size: 14px; opacity: 0.8; height: 20px; text-align: center; }
-        input[type="password"] { width: 100%; padding: 10px; margin-bottom: 10px; border-radius: 8px; border: 1px solid #444; background: #333; color: #fff; font-size: 16px; box-sizing: border-box; }
+        body {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: #1a1a1a; color: #fff; padding: 20px; display: flex; flex-direction: column; align-items: center; height: 100vh; box-sizing: border-box; }}
+        h1 {{ color: #dcb158; margin-bottom: 20px; margin-top: 0; }}
+        #output {{ flex: 1; width: 100%; max-width: 800px; background: #222; border: 1px solid #444; border-radius: 8px; padding: 15px; overflow-y: auto; white-space: pre-wrap; font-family: "Menlo", "Monaco", "Courier New", monospace; font-size: 14px; margin-bottom: 20px; box-sizing: border-box; }}
+        form {{ width: 100%; max-width: 800px; display: flex; gap: 10px; }}
+        textarea {{ flex: 1; height: 50px; padding: 10px; border-radius: 8px; border: 1px solid #444; background: #333; color: #fff; font-size: 16px; box-sizing: border-box; resize: none; }}
+        button {{ width: 80px; border-radius: 8px; border: none; background: #dcb158; color: #000; font-weight: bold; font-size: 16px; cursor: pointer; transition: background 0.2s; }}
+        button:active {{ background: #b08d46; }}
+        .status {{ margin-top: 5px; font-size: 12px; opacity: 0.8; height: 20px; text-align: center; }}
+        .links {{ margin-top: 10px; font-size: 12px; }}
+        .links a {{ color: #666; text-decoration: none; margin: 0 10px; }}
     </style>
 </head>
 <body>
     <h1>Marvin Remote</h1>
+
+    <div id="output">Loading session...</div>
+
     <form id="inputForm" onsubmit="sendCheck(event)">
-        <input type="password" id="token" placeholder="Access Token" value="{token_value}">
-        <textarea id="cmd" placeholder="Type instructions for Marvin..." autofocus></textarea>
+        <input type="hidden" id="token" value="{token_value}">
+        <textarea id="cmd" placeholder="Message Marvin..." autofocus></textarea>
         <button type="submit">Send</button>
     </form>
     <div class="status" id="status"></div>
-    <div style="margin-top:20px; font-size: 12px;"><a href="/onboard" style="color: #666; text-decoration: none;">Configure Marvin</a></div>
+    <div class="links">
+        <a href="/onboard">Configure</a>
+    </div>
 
     <script>
-        // Pre-fill token from URL param if present
+        // Token Logic
         const urlParams = new URLSearchParams(window.location.search);
         const urlToken = urlParams.get('token');
         if (urlToken) {{
             document.getElementById('token').value = urlToken;
-            // Clear from URL to look cleaner
-            window.history.replaceState({}, document.title, "/");
+            window.history.replaceState({{}}, document.title, "/");
+            localStorage.setItem('marvin_token', urlToken);
         }} else {{
-            // Try local storage
             const storedToken = localStorage.getItem('marvin_token');
             if (storedToken) document.getElementById('token').value = storedToken;
         }}
 
+        // Auto-Resize Textarea
+        const tx = document.getElementById('cmd');
+        tx.addEventListener("input", function() {{
+            this.style.height = 'auto';
+            this.style.height = (this.scrollHeight) + "px";
+            if (this.value === "") this.style.height = "50px";
+        }});
+
+        // Polling Output
+        const outputDiv = document.getElementById('output');
+        let shouldScroll = true;
+
+        outputDiv.addEventListener('scroll', () => {{
+            // If user scrolls up, stop auto-scrolling
+            shouldScroll = (outputDiv.scrollTop + outputDiv.clientHeight >= outputDiv.scrollHeight - 50);
+        }});
+
+        async function fetchOutput() {{
+            try {{
+                const res = await fetch('/read');
+                if (res.ok) {{
+                    const text = await res.text();
+                    // Simple ANSI strip (optional, but good for raw tmux output)
+                    // For now preventing HTML injection is basic
+                    outputDiv.textContent = text;
+                    if (shouldScroll) outputDiv.scrollTop = outputDiv.scrollHeight;
+                }}
+            }} catch (e) {{
+                console.error("Poll failed", e);
+            }}
+        }}
+
+        // Poll every 1s
+        setInterval(fetchOutput, 1000);
+        fetchOutput();
+
+        // Send Logic
         async function sendCheck(e) {{
             e.preventDefault();
             const cmd = document.getElementById('cmd');
@@ -57,9 +100,6 @@ HTML_TEMPLATE = """
             const status = document.getElementById('status');
 
             if (!cmd.value.trim()) return;
-
-            // Save token
-            localStorage.setItem('marvin_token', token.value);
 
             status.textContent = "Sending...";
 
@@ -73,7 +113,10 @@ HTML_TEMPLATE = """
                 if (res.ok) {{
                     status.textContent = "Sent!";
                     cmd.value = "";
+                    cmd.style.height = "50px";
                     setTimeout(() => status.textContent = "", 2000);
+                    // Force refresh immediately
+                    setTimeout(fetchOutput, 500);
                 }} else {{
                     const err = await res.json();
                     status.textContent = "Error: " + (err.error || "Unknown");
@@ -83,8 +126,8 @@ HTML_TEMPLATE = """
             }}
         }}
 
-        // Allow Enter to submit (Shift+Enter for new line)
-        document.getElementById('cmd').addEventListener('keydown', function(e) {{
+        // Enter to submit
+        tx.addEventListener('keydown', function(e) {{
             if (e.key === 'Enter' && !e.shiftKey) {{
                 e.preventDefault();
                 sendCheck(e);
@@ -186,6 +229,24 @@ class InputHandler(http.server.BaseHTTPRequestHandler):
              self.end_headers()
              # Render with empty token (js handles retrieval)
              self.wfile.write(ONBOARDING_HTML.format(token_value="").encode('utf-8'))
+             return
+
+        if self.path == '/read':
+             try:
+                 # Capture the last 2000 lines of the tmux session
+                 # -p: print to stdout
+                 # -t: target session
+                 # -S: start lines history
+                 output = subprocess.check_output(['tmux', 'capture-pane', '-pt', TMUX_SESSION, '-S', '-2000', '-e'], stderr=subprocess.STDOUT)
+                 self.send_response(200)
+                 self.send_header('Content-type', 'text/plain; charset=utf-8')
+                 self.end_headers()
+                 self.wfile.write(output)
+             except Exception as e:
+                 self.send_response(500)
+                 self.send_header('Content-type', 'text/plain')
+                 self.end_headers()
+                 self.wfile.write(str(e).encode('utf-8'))
              return
 
         if self.path.startswith("/") and not self.path.startswith("/api"):

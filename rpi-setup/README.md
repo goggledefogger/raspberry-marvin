@@ -22,34 +22,59 @@ The easiest way is to use our **Mac deploy script** which handles everything: Wi
 
 1.  **Flash the OS**:
     - Open **Raspberry Pi Imager**.
-    - **Choose OS**: Select **Raspberry Pi OS (64-bit)**.
-    - **Choose Storage**: Select your SD Card.
-    - Click **NEXT**.
-    - **Click EDIT SETTINGS** (The "Customisation" popup).
-      - **General**: Set Hostname (`marvin-pi`), User (`marvin`), Password, and Wi-Fi.
-      - **Services**: Enable SSH.
-    - Click **YES** to apply settings and write the image.
-      *(This is Critical for Bookworm Wi-Fi support)*.
+## 1. Quick Start
 
-2.  **Run the Deploy Script**:
-    - Unplug and Re-plug your SD card so it mounts on your Mac.
-    - Run this command (it copies the Marvin installer to the card):
-      ```bash
-      ./rpi-setup/deploy_to_sd.sh
-      ```
-    - The script will copy the `auto-install.sh` to the correct place.
+**You need:**
+*   A Raspberry Pi (Zero 2 W, 4, or 5)
+*   A microSD card
+*   A Mac
 
-3.  **Boot & Install**:
-    - Put the SD card in your Pi and power it on.
-    - Wait 2-3 minutes for it to boot and connect to Wi-Fi.
-    - SSH into the Pi:
-      ```bash
-      ssh marvin@marvin-pi.local
-      ```
-    - Run the installer (it's already on the card):
-      ```bash
-      bash /boot/auto-install.sh
-      ```
+### Step 1: Flash OS & Configure Wi-Fi
+1.  Download [Raspberry Pi Imager](https://www.raspberrypi.com/software/).
+2.  Choose OS: **Raspberry Pi OS Lite (64-bit)**.
+3.  Choose Storage: Your SD card.
+4.  **Click NEXT, then EDIT SETTINGS**:
+    *   **Hostname**: `marvin-pi.local`
+    *   **Username**: `marvin`
+    *   **Password**: [Choose a strong password]
+    *   **Wireless LAN**: Enter your Wi-Fi SSID and Password.
+
+### Step 2: Deploy Installer (from Mac)
+Run this script on your Mac to copy the installer to the SD card:
+```bash
+# In this directory
+./rpi-setup/deploy_to_sd.sh
+```
+
+### Step 3: Boot & Install (on Pi)
+1.  Insert SD card into Pi and power up.
+2.  Wait 2 minutes for it to connect to Wi-Fi.
+3.  SSH into the Pi: `ssh marvin@marvin-pi.local`
+4.  Run the auto-installer:
+    ```bash
+    /boot/auto-install.sh
+    ```
+    *This will install Claude Code, `uv`, and start the web server.*
+
+### Step 4: Web Onboarding
+1.  Visit **http://marvin-pi.local:5000/onboard** on your Mac.
+2.  Set your Name, Role, and Goals.
+3.  Click **Save Configuration**.
+
+## 2. Usage
+
+### Chatting with Marvin
+Go to **http://marvin-pi.local:5000/** on your Mac.
+*   **Input**: Type messages in the box to send them to the Pi.
+*   **Output**: See Marvin's replies in the live-scrolling window.
+
+### Manual Mode
+SSH into the Pi to run a session manually:
+```bash
+ssh marvin@marvin-pi.local
+marvin
+```
+*(Or use `marvin-remote` to start the server session manually)*
 
 ### Troubleshooting
 If `marvin-pi.local` is not found:
