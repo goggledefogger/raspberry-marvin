@@ -701,7 +701,10 @@ class InputHandler(http.server.BaseHTTPRequestHandler):
 
                 elif text:
                     # Inject text + Enter
-                    subprocess.run(['tmux', 'send-keys', '-t', TMUX_SESSION, text, 'Enter'], check=True)
+                    # -l: literal string (prevents parsing text as tmux keys)
+                    # --: stop option parsing (prevents leading hyphens from being flags)
+                    subprocess.run(['tmux', 'send-keys', '-t', TMUX_SESSION, '-l', '--', text], check=True)
+                    subprocess.run(['tmux', 'send-keys', '-t', TMUX_SESSION, 'Enter'], check=True)
                     self.send_response(200)
                     self.send_header('Content-type', 'application/json')
                     self.end_headers()
