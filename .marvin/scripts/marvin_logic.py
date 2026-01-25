@@ -3,6 +3,7 @@ import json
 import subprocess
 import shlex
 
+PORT = 5000
 TMUX_SESSION = "marvin-session"
 TTYD_PORT = 5001
 TTYD_URL = "https://github.com/tsl0922/ttyd/releases/download/1.7.7/ttyd.aarch64"
