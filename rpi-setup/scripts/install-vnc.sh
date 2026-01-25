@@ -28,7 +28,19 @@ sudo raspi-config nonint do_boot_behaviour B4
 # Often needed if booting without HDMI
 echo "Setting Headless Resolution..."
 # Force 1920x1080 for VNC
-sudo raspi-config nonint do_vnc_resolution 1920 1080
+sudo raspi-config nonint do_resolution 2 82 || true  # 1920x1080 60Hz
 
-echo -e "${GREEN}Desktop & VNC Installed!${NC}"
-echo "You can connect via RealVNC Viewer to: marvin-pi.local"
+# 5. Force X11 (Fixes Black Screen / "Failed to start session")
+echo "Switching to X11 window manager..."
+# W1 = X11, W2 = Wayland
+if command -v raspi-config > /dev/null; then
+    sudo raspi-config nonint do_wayland W1 || true
+fi
+
+echo -e "${GREEN}Desktop & VNC Installed! Rebooting...${NC}"
+echo "You can connect via RealVNC Viewer after reboot."
+
+# Cleanup marker
+rm -f /boot/.marvin-install-vnc /boot/firmware/.marvin-install-vnc
+
+sudo reboot
