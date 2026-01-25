@@ -34,3 +34,4 @@ Thumbs.db
 
 # Keep these tracked
 !.gitkeep
+rpi-setup/generated/

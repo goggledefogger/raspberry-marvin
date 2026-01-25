@@ -3,16 +3,19 @@
 # Hostname
 hostname: marvin-pi
 
-# Network Setup (RPi OS + Cloud-init)
-# Note: For best results on RPi OS, use Imager's "Customization" settings or wpa_supplicant.conf.
-# However, this config attempts to set it up if cloud-init network modules are active.
-wifi:
-  wlan0:
-    access-points:
-      "YOUR_WIFI_SSID":
-        password: "YOUR_WIFI_PASSWORD"
-    dhcp4: true
-    dhcp6: false
+# Network Setup (Ubuntu / Netplan)
+write_files:
+  - path: /etc/netplan/99-marvin-wifi.yaml
+    permissions: '0600'
+    content: |
+      network:
+        version: 2
+        wifis:
+          wlan0:
+            dhcp4: true
+            access-points:
+              "YOUR_WIFI_SSID":
+                password: "YOUR_WIFI_PASSWORD"
 
 # User Setup (Default RPi OS user 'pi' is often disabled, so we rely on this)
 users:
@@ -43,11 +46,14 @@ runcmd:
   # 1. Update npm
   - npm install -g npm@latest
 
+  # Install uv for marvin user
+  - sudo -u marvin bash -c 'curl -LsSf https://astral.sh/uv/install.sh | sh'
+
   # 2. Install Claude Code globally
   - npm install -g @anthropic-ai/claude-code
 
   # 3. Clone Marvin Template
-  - sudo -u marvin git clone https://github.com/SterlingChin/marvin-template.git /home/marvin/marvin-template
+  - sudo -u marvin git clone https://github.com/goggledefogger/raspberry-marvin.git /home/marvin/marvin-template
 
   # 4. Run Setup Non-Interactively
   - |
@@ -73,7 +79,8 @@ runcmd:
     Type=simple
     User=marvin
     WorkingDirectory=/home/marvin/marvin-template
-    ExecStart=/usr/bin/python3 /home/marvin/marvin-template/.marvin/scripts/input_server.py
+    Environment="PATH=/home/marvin/.local/bin:/usr/local/bin:/usr/bin:/bin"
+    ExecStart=/home/marvin/.local/bin/uv run /home/marvin/marvin-template/.marvin/scripts/input_server.py
     Restart=always
     RestartSec=10
 

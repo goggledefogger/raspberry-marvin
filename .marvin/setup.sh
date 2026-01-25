@@ -115,6 +115,25 @@ else
 fi
 
 # ============================================================================
+# PHASE 1.5: Authentication
+# ============================================================================
+
+print_header "Phase 1.5: Authentication"
+
+echo "To use Marvin, you need to log in to your Anthropic account."
+echo "This allows you to use your Claude Pro subscription."
+echo ""
+echo "When you press Enter, we will run 'claude login'."
+echo "- If a browser opens: Log in normally."
+echo "- If a URL appears: Open it on another device to authorize this Pi."
+echo ""
+read -p "Press Enter to start authentication..."
+
+claude login
+
+print_color "$GREEN" "Authentication complete!"
+
+# ============================================================================
 # PHASE 2: Workspace Location
 # ============================================================================
 
