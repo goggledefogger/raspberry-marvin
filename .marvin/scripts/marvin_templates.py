@@ -9,7 +9,8 @@ HTML_TEMPLATE = """
         :root { --primary: #dcb158; --bg: #121212; --surface: #1e1e1e; --text: #fff; --text-dim: #ccc; }
 
         /* App Shell Layout */
-        html, body { height: 100%; margin: 0; padding: 0; overflow: hidden; }
+        *, *::before, *::after { box-sizing: border-box; }
+        html, body { height: 100%; width: 100%; margin: 0; padding: 0; overflow: hidden; }
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
             background: var(--bg); color: var(--text);
@@ -21,12 +22,12 @@ HTML_TEMPLATE = """
 
         main {
             flex: 1; width: 100%; max-width: 1000px; display: flex; flex-direction: column;
-            min-height: 0; padding: 0 15px; box-sizing: border-box;
+            min-height: 0; padding: 0 10px; overflow: hidden;
         }
 
         footer {
-            width: 100%; max-width: 800px; flex-shrink: 0; padding: 10px 15px 20px 15px;
-            box-sizing: border-box; display: flex; flex-direction: column; align-items: center;
+            width: 100%; max-width: 800px; flex-shrink: 0; padding: 5px 10px 15px 10px;
+            display: flex; flex-direction: column; align-items: center;
         }
 
         /* View Containers */
@@ -35,7 +36,7 @@ HTML_TEMPLATE = """
         #output {
             flex: 1; width: 100%; background: var(--surface); border: 1px solid #333; border-radius: 12px;
             padding: 12px; overflow-y: auto; overflow-x: hidden;
-            white-space: pre-wrap; word-break: break-all;
+            white-space: pre-wrap; word-wrap: break-word; word-break: break-all;
             font-family: "Menlo", "Monaco", "Courier New", monospace;
             font-size: 13px; line-height: 1.4; color: var(--text-dim);
         }
