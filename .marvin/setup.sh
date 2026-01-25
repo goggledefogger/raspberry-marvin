@@ -148,11 +148,11 @@ echo "This is where your data, goals, and session logs will live."
 echo ""
 echo "Default: $DEFAULT_WORKSPACE"
 echo "Default: $DEFAULT_WORKSPACE"
-if [[ -n "$MARVIN_HEADLESS" ]]; then
-    WORKSPACE_INPUT=""
-    print_color "$YELLOW" "Headless mode: Using default workspace."
-else
+if [[ "$MARVIN_INTERACTIVE" == "true" ]]; then
     read -p "Press Enter for default, or type a path: " WORKSPACE_INPUT
+else
+    WORKSPACE_INPUT=""
+    print_color "$YELLOW" "Using default workspace location."
 fi
 
 if [[ -z "$WORKSPACE_INPUT" ]]; then
@@ -166,11 +166,11 @@ fi
 if [[ -d "$WORKSPACE_DIR" ]]; then
     print_color "$YELLOW" "Warning: $WORKSPACE_DIR already exists."
     print_color "$YELLOW" "Warning: $WORKSPACE_DIR already exists."
-    if [[ -n "$MARVIN_HEADLESS" ]]; then
-        CONTINUE_MERGE="y"
-        print_color "$YELLOW" "Headless mode: Continuing merge."
-    else
+    if [[ "$MARVIN_INTERACTIVE" == "true" ]]; then
         read -p "Continue and merge with existing? [y/N]: " CONTINUE_MERGE
+    else
+        CONTINUE_MERGE="y"
+        print_color "$YELLOW" "Merging with existing workspace."
     fi
     if [[ ! "$CONTINUE_MERGE" =~ ^[Yy]$ ]]; then
         print_color "$RED" "Setup cancelled."
