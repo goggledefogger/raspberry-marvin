@@ -21,11 +21,12 @@ HTML_TEMPLATE = """
         #output {
             flex: 1; width: 100%; max-width: 1000px;
             background: var(--surface); border: 1px solid #333; border-radius: 12px;
-            padding: 12px; overflow-y: auto; overflow-x: auto;
+            padding: 12px; overflow-y: auto; overflow-x: hidden;
             white-space: pre-wrap; word-break: break-all;
             font-family: "Menlo", "Monaco", "Courier New", monospace;
             font-size: 12px; margin-bottom: 12px; box-sizing: border-box;
             line-height: 1.4; color: var(--text-dim);
+            align-self: stretch; margin-left: auto; margin-right: auto;
         }
 
         .controls {
@@ -54,9 +55,10 @@ HTML_TEMPLATE = """
         #terminal-mode {
             display: none; width: 100%; max-width: 1200px;
             flex: 1; min-height: 0;
-            flex-direction: column;
+            flex-direction: column; align-self: stretch;
             border: 1px solid #333; border-radius: 12px; overflow: hidden;
             background: #000; position: relative; margin-bottom: 10px;
+            margin-left: auto; margin-right: auto;
         }
 
         #terminal-auth-hint {
@@ -156,10 +158,10 @@ HTML_TEMPLATE = """
                 const res = await fetch('/read');
                 if (res.ok) {
                     const rawText = await res.text();
-                    const isAtBottom = (outputDiv.scrollTop + outputDiv.clientHeight >= outputDiv.scrollHeight - 60);
+                    const isAtBottom = (outputDiv.scrollTop + outputDiv.clientHeight >= outputDiv.scrollHeight - 80);
                     outputDiv.innerHTML = ansi_up.ansi_to_html(rawText);
                     if (isAtBottom) {
-                        outputDiv.scrollTo({ top: outputDiv.scrollHeight, behavior: 'smooth' });
+                        outputDiv.scrollTop = outputDiv.scrollHeight;
                     }
                 }
             } catch (e) {}
