@@ -59,7 +59,15 @@ if [ ! -f "$SD_MOUNT/userconf.txt" ] && [ ! -f "$SD_MOUNT/firstrun.sh" ]; then
     echo ""
     if [[ ! $REPLY =~ ^[Yy]$ ]]; then
         exit 1
+        if [[ ! $REPLY =~ ^[Yy]$ ]]; then
+        exit 1
     fi
+fi
+
+# Enable SSH (Always)
+echo "Enabling SSH..."
+touch "$SD_MOUNT/ssh"
+
 # 3. Optional: Configure VNC/Desktop
 echo ""
 echo "Do you want to install a Desktop Environment & VNC?"
