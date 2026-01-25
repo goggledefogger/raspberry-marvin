@@ -235,6 +235,19 @@ ONBOARDING_HTML = """
         <label>Goals</label>
         <textarea id="goals" placeholder="- Build cool things..."></textarea>
 
+        <label>Startup Model</label>
+        <select id="model" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #444; background: #333; color: #fff; font-size: 16px;">
+            <option value="haiku">Haiku (Faster/Cheaper)</option>
+            <option value="sonnet">Sonnet (Standard)</option>
+            <option value="opus">Opus (Powerful)</option>
+        </select>
+
+        <label>Permissions (Auto-Approve)</label>
+        <select id="permissions" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #444; background: #333; color: #fff; font-size: 16px;">
+            <option value="default">Ask for everything (Safer)</option>
+            <option value="auto">Auto-Approve All (Risky)</option>
+        </select>
+
         <button type="submit">Save Configuration</button>
     </form>
     <div class="status" id="status"></div>
@@ -253,9 +266,12 @@ ONBOARDING_HTML = """
     <div style="margin-top:20px; font-size: 12px;"><a href="/" style="color: #666; text-decoration: none;">Back to Remote</a></div>
 
     <script>
-        // Load token
         const storedToken = localStorage.getItem('marvin_token');
         if (storedToken) document.getElementById('token').value = storedToken;
+
+        // Fetch current config to populate fields
+        // (For now we rely on defaults or what was typed, strict two-way binding would need an endpoint to GET config)
+        // Ideally we would fetch /api/config here. Let's add that TODO for later or just accept overwrite for MVP.
 
         async function saveConfig(e) {{
             e.preventDefault();
@@ -265,7 +281,9 @@ ONBOARDING_HTML = """
                 name: document.getElementById('name').value,
                 role: document.getElementById('role').value,
                 employer: document.getElementById('employer').value,
-                goals: document.getElementById('goals').value
+                goals: document.getElementById('goals').value,
+                model: document.getElementById('model').value,
+                permissions: document.getElementById('permissions').value
             }};
 
             status.textContent = "Saving...";
@@ -704,9 +722,24 @@ def ensure_tmux_session():
 
         # Determine user name (fallback to 'Maker')
         user_name = "Maker"
+        model_flag = "--model haiku" # Default per user request
+        perm_flag = ""
+
         try:
             with open(os.path.expanduser("~/.marvin/state/user.json")) as f:
-                user_name = json.load(f).get("name", "Maker")
+                cfg = json.load(f)
+                user_name = cfg.get("name", "Maker")
+
+                # Model selection
+                m = cfg.get("model", "haiku")
+                if m == "opus": model_flag = "--model opus"
+                elif m == "sonnet": model_flag = "--model sonnet"
+                else: model_flag = "--model haiku"
+
+                # Permissions
+                p = cfg.get("permissions", "default")
+                if p == "auto":
+                    perm_flag = "--dangerously-skip-permissions"
         except:
             pass
 
@@ -714,8 +747,8 @@ def ensure_tmux_session():
 
         # Escape quotes for shell safety if needed, though simple strings are usually fine
         # We use a slight delay to ensure session is ready
-        # cd ~/marvin && claude "PROMPT"
-        init_cmd = f'cd ~/marvin && claude "{prompt}"'
+        # cd ~/marvin && claude {flags} "PROMPT"
+        init_cmd = f'cd ~/marvin && claude {model_flag} {perm_flag} "{prompt}"'
 
         subprocess.check_call(['tmux', 'send-keys', '-t', TMUX_SESSION, init_cmd, 'Enter'])
         print("Started Marvin in tmux session.")
