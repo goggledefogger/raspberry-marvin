@@ -128,7 +128,8 @@ HTML_TEMPLATE = """
 
         const getToken = () => {
              const inVal = document.getElementById('token').value;
-             if (inVal && !inVal.includes('{{')) return inVal;
+             // Remove complex interpolation check that might confuse parser
+             if (inVal && inVal.length > 10) return inVal;
              return localStorage.getItem('marvin_token') || "";
         };
 
