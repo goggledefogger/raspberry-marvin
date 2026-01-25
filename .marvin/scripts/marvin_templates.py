@@ -6,27 +6,27 @@ HTML_TEMPLATE = """
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <script src="https://cdn.jsdelivr.net/npm/ansi_up@5.1.0/ansi_up.min.js"></script>
     <style>
-        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: #121212; color: #fff; padding: 20px; display: flex; flex-direction: column; align-items: center; height: 100vh; box-sizing: border-box; }
-        h1 { color: #dcb158; margin-bottom: 20px; margin-top: 0; }
+        body {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: #121212; color: #fff; padding: 20px; display: flex; flex-direction: column; align-items: center; height: 100vh; box-sizing: border-box; }}
+        h1 {{ color: #dcb158; margin-bottom: 20px; margin-top: 0; }}
         /* Terminal Window style */
-        #output {
+        #output {{
             flex: 1; width: 100%; max-width: 800px;
             background: #1e1e1e; border: 1px solid #333; border-radius: 8px;
             padding: 15px; overflow-y: auto; overflow-x: auto;
             white-space: pre; font-family: "Menlo", "Monaco", "Courier New", monospace;
             font-size: 13px; margin-bottom: 20px; box-sizing: border-box;
-            line-height: normal; # For character alignment
+            line-height: normal;
             color: #ccc;
-        }
-        form { width: 100%; max-width: 800px; display: flex; gap: 10px; }
-        .controls { width: 100%; max-width: 800px; display: flex; gap: 5px; margin-bottom: 10px; justify-content: flex-end; }
-        textarea { flex: 1; height: 50px; padding: 10px; border-radius: 8px; border: 1px solid #444; background: #333; color: #fff; font-size: 16px; box-sizing: border-box; resize: none; }
-        button { border-radius: 8px; border: none; background: #dcb158; color: #000; font-weight: bold; font-size: 14px; cursor: pointer; transition: background 0.2s; padding: 10px 15px; }
-        button.ctrl { background: #444; color: #fff; }
-        button:active { background: #b08d46; }
-        .status { margin-top: 5px; font-size: 12px; opacity: 0.8; height: 20px; text-align: center; }
-        .links { margin-top: 10px; font-size: 12px; }
-        .links a { color: #666; text-decoration: none; margin: 0 10px; }
+        }}
+        form {{ width: 100%; max-width: 800px; display: flex; gap: 10px; }}
+        .controls {{ width: 100%; max-width: 800px; display: flex; gap: 5px; margin-bottom: 10px; justify-content: flex-end; }}
+        textarea {{ flex: 1; height: 50px; padding: 10px; border-radius: 8px; border: 1px solid #444; background: #333; color: #fff; font-size: 16px; box-sizing: border-box; resize: none; }}
+        button {{ border-radius: 8px; border: none; background: #dcb158; color: #000; font-weight: bold; font-size: 14px; cursor: pointer; transition: background 0.2s; padding: 10px 15px; }}
+        button.ctrl {{ background: #444; color: #fff; }}
+        button:active {{ background: #b08d46; }}
+        .status {{ margin-top: 5px; font-size: 12px; opacity: 0.8; height: 20px; text-align: center; }}
+        .links {{ margin-top: 10px; font-size: 12px; }}
+        .links a {{ color: #666; text-decoration: none; margin: 0 10px; }}
     </style>
 </head>
 <body>
@@ -210,16 +210,16 @@ ONBOARDING_HTML = """
     <title>Configure Marvin</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <style>
-        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: #1a1a1a; color: #fff; padding: 20px; display: flex; flex-direction: column; align-items: center; }
-        h1 { color: #dcb158; margin-bottom: 20px; }
-        form { width: 100%; max-width: 400px; }
-        label { display: block; margin-top: 15px; margin-bottom: 5px; color: #ccc; }
-        input[type="text"], textarea { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #444; background: #333; color: #fff; font-size: 16px; box-sizing: border-box; }
-        textarea { height: 100px; }
-        button { margin-top: 25px; width: 100%; padding: 15px; border-radius: 8px; border: none; background: #dcb158; color: #000; font-weight: bold; font-size: 18px; cursor: pointer; transition: background 0.2s; }
-        button:active { background: #b08d46; }
-        .status { margin-top: 15px; font-size: 14px; height: 20px; text-align: center; color: #dcb158; }
-        input[type="password"] { width: 100%; padding: 10px; margin-bottom: 10px; border-radius: 8px; border: 1px solid #444; background: #333; color: #fff; font-size: 16px; box-sizing: border-box; }
+        body {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: #1a1a1a; color: #fff; padding: 20px; display: flex; flex-direction: column; align-items: center; }}
+        h1 {{ color: #dcb158; margin-bottom: 20px; }}
+        form {{ width: 100%; max-width: 400px; }}
+        label {{ display: block; margin-top: 15px; margin-bottom: 5px; color: #ccc; }}
+        input[type="text"], textarea {{ width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #444; background: #333; color: #fff; font-size: 16px; box-sizing: border-box; }}
+        textarea {{ height: 100px; }}
+        button {{ margin-top: 25px; width: 100%; padding: 15px; border-radius: 8px; border: none; background: #dcb158; color: #000; font-weight: bold; font-size: 18px; cursor: pointer; transition: background 0.2s; }}
+        button:active {{ background: #b08d46; }}
+        .status {{ margin-top: 15px; font-size: 14px; height: 20px; text-align: center; color: #dcb158; }}
+        input[type="password"] {{ width: 100%; padding: 10px; margin-bottom: 10px; border-radius: 8px; border: 1px solid #444; background: #333; color: #fff; font-size: 16px; box-sizing: border-box; }}
     </style>
 </head>
 <body>
@@ -351,22 +351,22 @@ MEMORY_HTML = """
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <style>
-        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: #121212; color: #ccc; margin: 0; display: flex; height: 100vh; overflow: hidden; }
-        #sidebar { width: 250px; background: #1a1a1a; border-right: 1px solid #333; padding: 20px; box-sizing: border-box; display: flex; flex-direction: column; }
-        #content { flex: 1; padding: 40px; overflow-y: auto; background: #121212; color: #ccc; }
-        h1 { color: #dcb158; margin-top: 0; margin-bottom: 20px; font-size: 1.2em; }
-        ul { list-style: none; padding: 0; }
-        li { padding: 10px; cursor: pointer; border-radius: 4px; color: #888; transition: 0.2s; margin-bottom: 2px; }
-        li:hover { background: #333; color: #fff; }
-        li.active { background: #dcb158; color: #000; font-weight: bold; }
-        a.back { color: #666; text-decoration: none; margin-top: auto; font-size: 0.9em; }
+        body {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: #121212; color: #ccc; margin: 0; display: flex; height: 100vh; overflow: hidden; }}
+        #sidebar {{ width: 250px; background: #1a1a1a; border-right: 1px solid #333; padding: 20px; box-sizing: border-box; display: flex; flex-direction: column; }}
+        #content {{ flex: 1; padding: 40px; overflow-y: auto; background: #121212; color: #ccc; }}
+        h1 {{ color: #dcb158; margin-top: 0; margin-bottom: 20px; font-size: 1.2em; }}
+        ul {{ list-style: none; padding: 0; }}
+        li {{ padding: 10px; cursor: pointer; border-radius: 4px; color: #888; transition: 0.2s; margin-bottom: 2px; }}
+        li:hover {{ background: #333; color: #fff; }}
+        li.active {{ background: #dcb158; color: #000; font-weight: bold; }}
+        a.back {{ color: #666; text-decoration: none; margin-top: auto; font-size: 0.9em; }}
         /* Markdown Styles */
-        #markdown { max-width: 800px; margin: 0 auto; }
-        #markdown h1, #markdown h2, #markdown h3 { color: #dcb158; }
-        #markdown code { background: #333; padding: 2px 4px; border-radius: 3px; font-family: monospace; }
-        #markdown pre { background: #222; padding: 15px; border-radius: 5px; overflow-x: auto; }
-        #markdown p { line-height: 1.6; }
-        #markdown a { color: #dcb158; }
+        #markdown {{ max-width: 800px; margin: 0 auto; }}
+        #markdown h1, #markdown h2, #markdown h3 {{ color: #dcb158; }}
+        #markdown code {{ background: #333; padding: 2px 4px; border-radius: 3px; font-family: monospace; }}
+        #markdown pre {{ background: #222; padding: 15px; border-radius: 5px; overflow-x: auto; }}
+        #markdown p {{ line-height: 1.6; }}
+        #markdown a {{ color: #dcb158; }}
     </style>
 </head>
 <body>
