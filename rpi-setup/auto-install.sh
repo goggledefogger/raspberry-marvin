@@ -39,6 +39,10 @@ cd "$TARGET_DIR"
 export MARVIN_HEADLESS=true
 export MARVIN_USER_NAME="${USER}" # Use current linux user
 export MARVIN_USER_ROLE="Maker"
+export MARVIN_USER_EMPLOYER="Self"
+export MARVIN_GOALS="Build amazing things with Marvin"
+export MARVIN_PERSONALITY="Helpful and concise"
+export MARVIN_USER_ROLE="Maker"
 export MARVIN_PERSONALITY="3"
 export MARVIN_GOALS="Run Marvin on Raspberry Pi"
 
