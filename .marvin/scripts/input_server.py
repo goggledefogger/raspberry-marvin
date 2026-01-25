@@ -425,6 +425,12 @@ def ensure_tmux_session():
 if __name__ == '__main__':
     print(f"Starting input server on port {PORT}...")
 
+    # Ensure workspace exists (Self-Healing)
+    workspace_dir = os.path.expanduser("~/marvin")
+    if not os.path.exists(workspace_dir):
+        print(f"Creating missing workspace: {workspace_dir}")
+        os.makedirs(workspace_dir, exist_ok=True)
+
     # Ensure Marvin is running
     ensure_tmux_session()
 
