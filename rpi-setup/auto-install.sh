@@ -33,6 +33,26 @@ else
     git clone "$REPO_URL" "$TARGET_DIR"
 fi
 
+# 4. Optional: Install VNC/Desktop
+# Check both standard locations for the marker file
+if [ -f "/boot/.marvin-install-vnc" ] || [ -f "/boot/firmware/.marvin-install-vnc" ]; then
+    echo "VNC Installation requested via marker file..."
+
+    # We need to copy the script from the repo we just cloned
+    # Scripts are in $TARGET_DIR/rpi-setup/scripts/install-vnc.sh
+    VNC_SCRIPT="$TARGET_DIR/rpi-setup/scripts/install-vnc.sh"
+
+    if [ -f "$VNC_SCRIPT" ]; then
+        chmod +x "$VNC_SCRIPT"
+        # Run it (needs sudo)
+        bash "$VNC_SCRIPT"
+    else
+        echo "Error: VNC script not found at $VNC_SCRIPT"
+    fi
+else
+    echo "Skipping VNC installation (no marker file found)."
+fi
+
 # 5. Setup Systemd Service (Input Server)
 echo "Setting up Systemd Service..."
 SERVICE_FILE="/etc/systemd/system/marvin-input.service"

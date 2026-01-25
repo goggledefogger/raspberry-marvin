@@ -60,9 +60,21 @@ if [ ! -f "$SD_MOUNT/userconf.txt" ] && [ ! -f "$SD_MOUNT/firstrun.sh" ]; then
     if [[ ! $REPLY =~ ^[Yy]$ ]]; then
         exit 1
     fi
+# 3. Optional: Configure VNC/Desktop
+echo ""
+echo "Do you want to install a Desktop Environment & VNC?"
+echo "Default is Headless (Text Only). Desktop takes ~15 mins longer to install."
+read -p "Install Desktop/VNC? (y/N) " -n 1 -r
+echo ""
+if [[ $REPLY =~ ^[Yy]$ ]]; then
+    echo "Enabling VNC installation..."
+    touch "$SD_MOUNT/.marvin-install-vnc"
+else
+    # Ensure marker is gone if re-running
+    rm -f "$SD_MOUNT/.marvin-install-vnc"
 fi
 
-# 3. Copy Installer to SD Card
+# 4. Copy Installer to SD Card
 echo "Copying auto-install.sh to SD Card..."
 cp "$SCRIPT_DIR/auto-install.sh" "$SD_MOUNT/"
 
