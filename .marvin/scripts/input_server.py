@@ -349,8 +349,32 @@ class InputHandler(http.server.BaseHTTPRequestHandler):
             self.send_response(404)
             self.end_headers()
 
+def ensure_tmux_session():
+    """Ensure the tmux session exists and Marvin is running."""
+    try:
+        # Check if session exists
+        subprocess.check_call(['tmux', 'has-session', '-t', TMUX_SESSION], stderr=subprocess.DEVNULL)
+        print(f"Attached to existing session: {TMUX_SESSION}")
+    except subprocess.CalledProcessError:
+        # Session does not exist, create it
+        print(f"Creating new session: {TMUX_SESSION}")
+        subprocess.check_call(['tmux', 'new-session', '-d', '-s', TMUX_SESSION])
+
+        # Start Marvin (Claude)
+        # We assume default workspace ~/marvin for headless reliability
+        # Also need to make sure we source the environment/aliases or call claude directly
+        # 'claude' should be in path if installed via npm -g
+        # We use a slight delay to ensure session is ready
+        init_cmd = "cd ~/marvin && claude"
+        subprocess.check_call(['tmux', 'send-keys', '-t', TMUX_SESSION, init_cmd, 'Enter'])
+        print("Started Marvin in tmux session.")
+
 if __name__ == '__main__':
     print(f"Starting input server on port {PORT}...")
+
+    # Ensure Marvin is running
+    ensure_tmux_session()
+
     if AUTH_TOKEN == "default-insecure-token":
         print("WARNING: Using insecure default token. Set MARVIN_REMOTE_TOKEN env var.")
     else:
