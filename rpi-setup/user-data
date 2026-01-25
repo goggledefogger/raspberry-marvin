@@ -63,7 +63,7 @@ runcmd:
     export MARVIN_USER_ROLE="Maker"
     export MARVIN_PERSONALITY="3"
     export MARVIN_GOALS="Run Marvin on Raspberry Pi"
-    cd /home/marvin/marvin-template
+    cd /home/marvin/marvin
     ./.marvin/setup.sh
     '
 
