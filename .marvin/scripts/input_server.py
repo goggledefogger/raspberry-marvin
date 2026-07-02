@@ -66,7 +66,8 @@ class InputHandler(http.server.BaseHTTPRequestHandler):
             return
 
         # API: Read Terminal
-        if self.path == '/read':
+        if self.path.startswith('/read'):
+            if not self.check_auth(): return
             output = read_terminal_output()
             self.send_response(200)
             self.send_header('Content-type', 'text/plain; charset=utf-8')
