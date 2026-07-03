@@ -187,7 +187,7 @@ HTML_TEMPLATE = """
         async function fetchOutput() {
             if (document.getElementById('simple-mode').style.display === 'none') return;
             try {
-                const res = await fetch('/read');
+                const res = await fetch('/read?token=' + encodeURIComponent(getToken()));
                 if (res.ok) {
                     const rawText = await res.text();
 
